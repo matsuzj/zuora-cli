@@ -10,7 +10,7 @@ Guidance for AI coding agents working in this repo. Read this first.
 - `task fmt` or `make fmt` — `gofmt -w .` (run before pushing)
 - `task check` / `make check` — local pre-commit gate (see "Verifying changes" — it is a SUBSET of CI)
 - `task e2e` or `make e2e` — run E2E suites against a LIVE authenticated tenant (`./tests/run-all.sh`)
-- Requires the Go toolchain pinned in `go.mod` (**go 1.26.4**). If your shell's `go` resolves to a different/older version, invoke the matching toolchain explicitly via your version manager (e.g. an explicit `GOROOT=.../1.26.4` + `PATH`); a stale `go` will fail the build/tests in confusing ways.
+- Requires the Go toolchain pinned in `go.mod` (**go 1.26.12**). If your shell's `go` resolves to a different/older version, invoke the matching toolchain explicitly via your version manager (e.g. an explicit `GOROOT=.../1.26.12` + `PATH`); a stale `go` will fail the build/tests in confusing ways.
 
 ## Verifying changes (match CI before you push)
 

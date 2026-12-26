@@ -231,6 +231,8 @@ func TestClient_TransportError_ExitCodeConsistentAcrossMethods(t *testing.T) {
 	_, postErr := client.Post("/v1/x", strings.NewReader(`{}`))
 	require.Error(t, postErr)
 	assert.Equal(t, 1, exitCodeOf(postErr), "POST transport failure must exit 1")
+	assert.True(t, strings.HasPrefix(postErr.Error(), "Zuora API transport error: "), postErr.Error())
+	assert.NotContains(t, postErr.Error(), "HTTP 0", "no HTTP response arrived, so no status may be shown")
 
 	_, getErr := client.Get("/v1/x")
 	require.Error(t, getErr)

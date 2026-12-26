@@ -93,6 +93,24 @@ func TestDo_TransientSuccessFalse_POST_ResendsBodyAndKey(t *testing.T) {
 	}
 }
 
+// The request body is logged once per Do under level-2 verbose, no matter how
+// many times a transient success=false makes it resend.
+func TestDo_TransientSuccessFalse_POST_LogsBodyOnce(t *testing.T) {
+	es := &envelopeServer{failures: 2, code: "53100050"}
+	srv := httptest.NewServer(es.handler())
+	defer srv.Close()
+
+	var buf strings.Builder
+	c := newNoSleepClient(WithBaseURL(srv.URL), WithHTTPClient(srv.Client()))
+	c.SetVerbose(&buf)
+	c.SetVerboseBody()
+
+	_, err := c.Post("/v1/orders", strings.NewReader(`{"a":1}`))
+	require.NoError(t, err)
+	require.Equal(t, 3, es.count())
+	assert.Equal(t, 1, strings.Count(buf.String(), `> {"a":1}`), "the request body must be logged exactly once")
+}
+
 // PUT is never retried on a transient success=false: it carries no
 // Idempotency-Key (Zuora rejects PUT+key), so a resend could double-apply.
 func TestDo_TransientSuccessFalse_PUT_NotRetried(t *testing.T) {

@@ -12,6 +12,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// maxQueryPages caps the pages one list fetches, so a server that never
+// reports done cannot keep the command running forever.
+const maxQueryPages = 1000
+
 // accountIDPattern bounds --account-id to the characters real Zuora object IDs
 // use (hex-ish alphanumerics, with - and _ allowed defensively). Anything else —
 // quotes, spaces, ZOQL syntax — is rejected before it can reach the ZOQL string
@@ -100,8 +104,17 @@ func runList(cmd *cobra.Command, f *factory.Factory, accountID string) error {
 
 	allRecords := result.Records
 
-	// Follow ZOQL pagination via queryMore
-	for !result.Done && result.QueryLocator != "" {
+	// Follow ZOQL pagination via queryMore. Both guards return an error instead
+	// of the rows fetched so far, so an incomplete result cannot pass for a full one.
+	seenLocators := make(map[string]bool)
+	for pages := 1; !result.Done && result.QueryLocator != ""; pages++ {
+		if seenLocators[result.QueryLocator] {
+			return fmt.Errorf("pagination stopped after %d pages: the server returned a repeated queryLocator", pages)
+		}
+		seenLocators[result.QueryLocator] = true
+		if pages >= maxQueryPages {
+			return fmt.Errorf("pagination limit reached (%d pages); use `zr data-query` for large exports", maxQueryPages)
+		}
 		moreBody := fmt.Sprintf(`{"queryLocator":%q}`, result.QueryLocator)
 		resp, err = client.Post("/v1/action/queryMore", strings.NewReader(moreBody))
 		if err != nil {

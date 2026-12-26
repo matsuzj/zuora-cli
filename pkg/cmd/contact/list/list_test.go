@@ -1,6 +1,10 @@
 package list
 
 import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"sync/atomic"
 	"testing"
 
 	"github.com/matsuzj/zuora-cli/pkg/cmd/factory"
@@ -77,6 +81,57 @@ func TestContactList_Pagination_JSON(t *testing.T) {
 	// JSON output should contain both records
 	assert.Contains(t, stdout, "c-1")
 	assert.Contains(t, stdout, "c-2")
+}
+
+// endlessPages serves done:false forever; locator picks the queryLocator for
+// the n-th response (1-based). Requests past stopAt end the pagination, so a
+// missing guard fails the test instead of hanging it.
+func endlessPages(calls *atomic.Int64, stopAt int64, locator func(n int64) string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		n := calls.Add(1)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"records":      []map[string]interface{}{{"Id": "c-1"}},
+			"size":         1,
+			"done":         n > stopAt,
+			"queryLocator": locator(n),
+		})
+	}
+}
+
+func TestContactList_RepeatedLocatorErrors(t *testing.T) {
+	cases := []struct {
+		name      string
+		period    int64
+		wantCalls int64
+	}{
+		{"same locator returned again", 1, 2},
+		{"two locators alternating", 2, 3},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls atomic.Int64
+			handler := endlessPages(&calls, 10, func(n int64) string {
+				return fmt.Sprintf("loc-%d", n%tc.period)
+			})
+			stdout, _, err := cmdtest.Run(t, "contact", newCmd, handler, "contact", "list", "--account-id", "acct-123", "--json")
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "repeated queryLocator")
+			assert.Empty(t, stdout, "an incomplete result must not reach stdout")
+			assert.Equal(t, tc.wantCalls, calls.Load())
+		})
+	}
+}
+
+func TestContactList_PageLimitErrors(t *testing.T) {
+	var calls atomic.Int64
+	handler := endlessPages(&calls, maxQueryPages+10, func(n int64) string {
+		return fmt.Sprintf("loc-%d", n)
+	})
+	stdout, _, err := cmdtest.Run(t, "contact", newCmd, handler, "contact", "list", "--account-id", "acct-123", "--json")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "pagination limit reached")
+	assert.Empty(t, stdout, "an incomplete result must not reach stdout")
+	assert.Equal(t, int64(maxQueryPages), calls.Load())
 }
 
 // TestContactList_SuccessFalse_IsError pins that an action/query returning

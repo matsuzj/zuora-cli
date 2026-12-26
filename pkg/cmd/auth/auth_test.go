@@ -327,7 +327,7 @@ func TestAuthLogin_HungOAuthEndpointCancelsPromptly(t *testing.T) {
 	root := newTestRoot(f)
 	root.SetArgs([]string{"auth", "login", "--client-id", "id", "--client-secret", "secret"})
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	go func() {
 		time.Sleep(50 * time.Millisecond)
 		cancel()
@@ -363,7 +363,7 @@ func TestAuthToken_HungOAuthEndpointCancelsPromptly(t *testing.T) {
 	root := newTestRoot(f)
 	root.SetArgs([]string{"auth", "token"})
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	go func() {
 		time.Sleep(50 * time.Millisecond)
 		cancel()

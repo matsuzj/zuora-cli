@@ -19,7 +19,7 @@ CI (`.github/workflows/ci.yml`) gates merges on more than `make check` does. To 
 1. `go mod verify`
 2. `gofmt -l .` — must print nothing (CI fails on any unformatted file). Run `make fmt` to auto-fix before pushing. (`make check`/`make ci` run this gate via `fmtcheck`; bare `make lint` does not.)
 3. `go vet ./...`
-4. `go tool staticcheck ./...` — **CI runs this; fix every finding.** The version is pinned by go.mod's `tool` directive, so local and CI always run the same staticcheck — no separate install. (Note: a `map[string]interface{}` → `any` editor hint is gopls "modernize", NOT staticcheck, and does not fail CI — the codebase uses `interface{}` throughout.)
+4. `go tool staticcheck ./...` — **CI runs this; fix every finding.** The version is pinned by go.mod's `tool` directive, so local and CI always run the same staticcheck — no separate install. (Note: the codebase uses `any` throughout — write `any`, not `interface{}`, in new code. The `interface{}` → `any` editor hint is gopls "modernize", NOT staticcheck, so CI does not fail on a stray `interface{}`.)
 5. `make vuln` (i.e. `go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...`) — **CI runs govulncheck and fails on any vulnerability finding.** (Pinned to v1.11.0, which ran clean under Go 1.27.5 on 2026-12-27; v1.4.0 once panicked under Go 1.26. See the Makefile `vuln` comment.)
 6. `go test -race -count=1 ./...`
 7. Coverage floor: **≥ 83.0%** total (-coverpkg: covered-by-any-test semantics) (`make cover` enforces it locally; CI enforces it too)

@@ -129,8 +129,8 @@ func TestRun_TimeoutWhileQueued(t *testing.T) {
 
 func TestRun_GlobalTimeoutNoMisleadingMessage(t *testing.T) {
 	// When the GLOBAL `zr --timeout` deadline (carried on the command context)
-	// fires during the poll sleep with the LOCAL --timeout unset (opts.Timeout
-	// == 0), the error must NOT be the "gave up ... after 0s ... raise --timeout"
+	// fires during the poll sleep with the LOCAL --wait-timeout unset (opts.Timeout
+	// == 0), the error must NOT be the "gave up ... after 0s ... raise --wait-timeout"
 	// message — that duration is meaningless and the hint points at the wrong
 	// knob. Bites if the sleep-path waitErr loses its opts.Timeout>0 guard. (#428)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -148,10 +148,10 @@ func TestRun_GlobalTimeoutNoMisleadingMessage(t *testing.T) {
 	cmd.SilenceUsage = true
 	// Simulate the global deadline; --interval (200ms) is far longer so the
 	// deadline lands during the first SleepContext, not a request.
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Millisecond)
 	defer cancel()
 	cmd.SetContext(ctx)
-	cmd.SetArgs([]string{"SELECT 1", "--interval", "200ms"}) // no local --timeout
+	cmd.SetArgs([]string{"SELECT 1", "--interval", "200ms"}) // no local --wait-timeout
 
 	err := cmd.Execute()
 	require.Error(t, err)

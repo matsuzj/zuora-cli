@@ -72,9 +72,9 @@ func runRun(cmd *cobra.Command, f *factory.Factory, opts *runOptions, args []str
 	}
 
 	// baseCtx carries Ctrl-C and the global `zr --timeout`. The submit+poll
-	// phase is bounded by the local --timeout (pollCtx); the download phase
+	// phase is bounded by the local --wait-timeout (pollCtx); the download phase
 	// derives its OWN budget from baseCtx (not pollCtx) so a long poll near the
-	// --timeout deadline does not starve --download-timeout.
+	// --wait-timeout deadline does not starve --download-timeout.
 	baseCtx := cmd.Context()
 	if baseCtx == nil {
 		baseCtx = context.Background()
@@ -86,7 +86,7 @@ func runRun(cmd *cobra.Command, f *factory.Factory, opts *runOptions, args []str
 		defer cancel()
 	}
 	// Re-point the client at the poll context so submit and each poll request
-	// observe Ctrl-C and the poll --timeout.
+	// observe Ctrl-C and --wait-timeout.
 	client.SetContext(pollCtx)
 
 	// Submit.
@@ -121,9 +121,9 @@ func runRun(cmd *cobra.Command, f *factory.Factory, opts *runOptions, args []str
 			output.SanitizeInline(jobID), output.SanitizeInline(status), opts.Interval)
 		if err := cmdutil.SleepContext(pollCtx, opts.Interval); err != nil {
 			// Only frame a deadline as "gave up after <timeout>" when the LOCAL
-			// --timeout set it. With opts.Timeout==0 the deadline came from the
+			// --wait-timeout set it. With opts.Timeout==0 the deadline came from the
 			// global `zr --timeout`, so waitErr would print "after 0s" and a
-			// "raise --timeout" hint that does not apply — return the raw error,
+			// "raise --wait-timeout" hint that does not apply — return the raw error,
 			// mirroring the mid-GET branch below. (#428)
 			if opts.Timeout > 0 {
 				return waitErr(err, jobID, opts.Timeout, status)
@@ -161,7 +161,7 @@ func runRun(cmd *cobra.Command, f *factory.Factory, opts *runOptions, args []str
 			return fmt.Errorf("completed data-query job %s has no dataFile URL", jobID)
 		}
 		// Derive from baseCtx, not pollCtx: the download gets its own
-		// --download-timeout budget and is not bounded by the poll --timeout.
+		// --download-timeout budget and is not bounded by --wait-timeout.
 		dctx := baseCtx
 		if opts.DownloadTimeout > 0 {
 			var dcancel context.CancelFunc

@@ -63,7 +63,7 @@ func runJobStatus(cmd *cobra.Command, f *factory.Factory, opts *jobStatusOptions
 	}
 
 	// The command context is cancelled by Ctrl-C (signal.NotifyContext in
-	// main); --timeout layers a deadline on top of it. Re-point the client at
+	// main); --wait-timeout layers a deadline on top of it. Re-point the client at
 	// the derived context so an in-flight status request observes the
 	// deadline too — not just the sleep between polls.
 	ctx := cmd.Context()
@@ -76,7 +76,7 @@ func runJobStatus(cmd *cobra.Command, f *factory.Factory, opts *jobStatusOptions
 		defer cancel()
 	}
 	// Re-point the client at the (possibly deadline-carrying) context so an
-	// in-flight status request observes Ctrl-C and --timeout too — not just
+	// in-flight status request observes Ctrl-C and --wait-timeout too — not just
 	// the sleep between polls. (root's PersistentPreRunE wires cmd.Context()
 	// already; this also covers the derived deadline and direct callers.)
 	client.SetContext(ctx)
@@ -139,7 +139,7 @@ func runJobStatus(cmd *cobra.Command, f *factory.Factory, opts *jobStatusOptions
 		}
 
 		// Show progress and poll again. SleepContext (not time.Sleep!) so
-		// Ctrl-C and --timeout interrupt mid-interval instead of being held
+		// Ctrl-C and --wait-timeout interrupt mid-interval instead of being held
 		// hostage for up to a full interval.
 		// status is response-derived: sanitize so a hostile value cannot write
 		// escape codes to the terminal (jobID echoes the user's own argument).

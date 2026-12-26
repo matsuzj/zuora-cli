@@ -371,7 +371,7 @@ func TestRetry_ContextCancelled_StopsImmediately(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel() // already cancelled
 	c := NewClient(WithBaseURL(srv.URL), WithHTTPClient(srv.Client()))
 	c.SetContext(ctx)

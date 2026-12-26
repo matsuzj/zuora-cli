@@ -217,7 +217,7 @@ func TestForceRefresh_IgnoresValidCacheAndFetchesNew(t *testing.T) {
 	require.Equal(t, int32(0), atomic.LoadInt32(&hits), "Token must serve a valid cache without a network call")
 
 	// ForceRefresh must bypass that valid cache and fetch anew.
-	forced, err := ts.ForceRefreshContext(context.Background(), "sandbox")
+	forced, err := ts.ForceRefreshContext(t.Context(), "sandbox")
 	require.NoError(t, err)
 	assert.Equal(t, "forced-token", forced, "ForceRefresh must return the freshly fetched token, not the cache")
 	assert.Equal(t, int32(1), atomic.LoadInt32(&hits), "ForceRefresh must contact the OAuth endpoint exactly once")
@@ -247,7 +247,7 @@ func TestForceRefreshContext_CancelledBeforeCall_Aborts(t *testing.T) {
 	require.NoError(t, creds.Set("sandbox", "id", "secret"))
 	ts := &TokenSource{Config: cfg, Creds: creds}
 
-	ctx, cancel := newCancelledContext()
+	ctx, cancel := newCancelledContext(t)
 	defer cancel()
 
 	start := time.Now()
@@ -280,7 +280,7 @@ func TestRefresh_EmptyAccessToken_ErrorsAndDoesNotCache(t *testing.T) {
 	defer srv.Close()
 
 	ts := newTokenSource(t, srv.URL)
-	_, err := ts.refresh(context.Background(), "sandbox")
+	_, err := ts.refresh(t.Context(), "sandbox")
 	require.Error(t, err, "an empty access_token must be rejected, not cached")
 
 	cached, _ := ts.Config.Token("sandbox")
@@ -298,7 +298,7 @@ func TestRefresh_TrailingSlashBaseURL(t *testing.T) {
 	defer srv.Close()
 
 	for _, suffix := range []string{"/", "//"} {
-		tok, err := newTokenSource(t, srv.URL+suffix).refresh(context.Background(), "sandbox")
+		tok, err := newTokenSource(t, srv.URL+suffix).refresh(t.Context(), "sandbox")
 		require.NoError(t, err)
 		assert.Equal(t, "tok", tok)
 		assert.Equal(t, "/oauth/token", gotPath, "base URL suffix %q must not double the slash", suffix)
@@ -313,7 +313,7 @@ func TestRefresh_NonJSON200_Errors(t *testing.T) {
 	defer srv.Close()
 
 	ts := newTokenSource(t, srv.URL)
-	_, err := ts.refresh(context.Background(), "sandbox")
+	_, err := ts.refresh(t.Context(), "sandbox")
 	require.Error(t, err)
 }
 
@@ -329,7 +329,7 @@ func TestRefresh_HTTPError_TruncatesBody(t *testing.T) {
 	defer srv.Close()
 
 	ts := newTokenSource(t, srv.URL)
-	_, err := ts.refresh(context.Background(), "sandbox")
+	_, err := ts.refresh(t.Context(), "sandbox")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "authentication failed")
 	assert.Contains(t, err.Error(), "...", "long bodies must be truncated with an ellipsis")
@@ -344,7 +344,7 @@ func TestRefresh_StoresExpiry(t *testing.T) {
 	defer srv.Close()
 
 	ts := newTokenSource(t, srv.URL)
-	tok, err := ts.refresh(context.Background(), "sandbox")
+	tok, err := ts.refresh(t.Context(), "sandbox")
 	require.NoError(t, err)
 	assert.Equal(t, "tok", tok)
 
@@ -450,7 +450,7 @@ func TestTokenContext_AlreadyCancelled_Aborts(t *testing.T) {
 	require.NoError(t, creds.Set("sandbox", "id", "secret"))
 	ts := &TokenSource{Config: cfg, Creds: creds}
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel() // cancelled before the call
 
 	start := time.Now()
@@ -484,7 +484,7 @@ func TestTokenContext_CancelMidFlight_AbortsFast(t *testing.T) {
 	require.NoError(t, creds.Set("sandbox", "id", "secret"))
 	ts := &TokenSource{Config: cfg, Creds: creds}
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	go func() { time.Sleep(100 * time.Millisecond); cancel() }()
 
 	start := time.Now()
@@ -529,7 +529,7 @@ func TestTokenSource_LogfObservabilityAndLeakDenial(t *testing.T) {
 
 	// Cache miss → refresh. This phase builds the client_secret request body,
 	// so its log output is the highest-risk for an accidental credential leak.
-	_, err := ts.TokenContext(context.Background(), "sandbox")
+	_, err := ts.TokenContext(t.Context(), "sandbox")
 	require.NoError(t, err)
 	missOut := buf.String()
 	// MockCredentialStore IS a StaticCredentialStore — the label must say so
@@ -539,14 +539,14 @@ func TestTokenSource_LogfObservabilityAndLeakDenial(t *testing.T) {
 
 	// Cache hit.
 	buf.Reset()
-	_, err = ts.TokenContext(context.Background(), "sandbox")
+	_, err = ts.TokenContext(t.Context(), "sandbox")
 	require.NoError(t, err)
 	hitOut := buf.String()
 	assert.Contains(t, hitOut, `* auth: cache hit for environment "sandbox"`)
 
 	// Force refresh.
 	buf.Reset()
-	_, err = ts.ForceRefreshContext(context.Background(), "sandbox")
+	_, err = ts.ForceRefreshContext(t.Context(), "sandbox")
 	require.NoError(t, err)
 	forceOut := buf.String()
 	assert.Contains(t, forceOut, `* auth: force-refreshing token for environment "sandbox"`)
@@ -580,7 +580,7 @@ func TestTokenSource_EnvVarCredentialSourceLine(t *testing.T) {
 		Creds:  &envVarStore{clientID: "id", clientSecret: "sec"},
 		Logf:   func(format string, args ...any) { fmt.Fprintf(&buf, format, args...) },
 	}
-	_, err := ts.ForceRefreshContext(context.Background(), "sandbox")
+	_, err := ts.ForceRefreshContext(t.Context(), "sandbox")
 	require.NoError(t, err)
 	assert.Contains(t, buf.String(), "credentials from the ZR_CLIENT_ID/ZR_CLIENT_SECRET env vars")
 }
@@ -594,7 +594,7 @@ func TestTokenSource_NilLogfIsSilent(t *testing.T) {
 		ExpiresAt:   time.Now().Add(10 * time.Minute),
 	}))
 	ts := &TokenSource{Config: cfg, Creds: NewMockCredentialStore()}
-	_, err := ts.TokenContext(context.Background(), "sandbox")
+	_, err := ts.TokenContext(t.Context(), "sandbox")
 	require.NoError(t, err) // reaching here without panic proves the nil guard
 }
 
@@ -669,7 +669,7 @@ func TestTokenContext_ConcurrentSingleFlight(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			tokens[i], errs[i] = ts.TokenContext(context.Background(), "sf-env")
+			tokens[i], errs[i] = ts.TokenContext(t.Context(), "sf-env")
 		}(i)
 	}
 	wg.Wait()
@@ -720,7 +720,7 @@ func TestForceRefreshContext_SerializesConcurrentRefreshes(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			tok, err := ts.ForceRefreshContext(context.Background(), "ff-env")
+			tok, err := ts.ForceRefreshContext(t.Context(), "ff-env")
 			assert.NoError(t, err)
 			assert.Equal(t, "forced-token", tok)
 		}()

@@ -41,6 +41,11 @@ tasks:
     cmds:
       - make vuln
 
+  pending-live:
+    desc: List LIVE-UNVERIFIED markers awaiting a live probe (delegates to make pending-live)
+    cmds:
+      - make pending-live
+
   clean:
     desc: Remove build artifacts
     cmds:

@@ -48,6 +48,7 @@ func errorLine(err error) string {
 }
 
 type exitCoder interface {
+	error
 	ExitCode() int
 }
 
@@ -57,8 +58,7 @@ func exitCode(err error) int {
 	if errors.Is(err, context.Canceled) {
 		return 130
 	}
-	var ec exitCoder
-	if errors.As(err, &ec) {
+	if ec, ok := errors.AsType[exitCoder](err); ok {
 		return ec.ExitCode()
 	}
 	return 1

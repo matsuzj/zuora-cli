@@ -52,12 +52,12 @@ func runDeplete(cmd *cobra.Command, opts *depleteOptions) error {
 		Method: "POST",
 		Path:   "/v1/prepaid-balance-funds/deplete",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return "Prepaid balance depleted.\n"
 		},
 	})

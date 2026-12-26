@@ -13,8 +13,8 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdList(f) }
 
 func TestPaymentList_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/transactions/payments/accounts/A001", map[string]interface{}{
-		"payments": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/transactions/payments/accounts/A001", map[string]any{
+		"payments": []map[string]any{
 			{
 				"id":            "pay-001",
 				"paymentNumber": "P-00001",
@@ -39,8 +39,8 @@ func TestPaymentList_Success(t *testing.T) {
 }
 
 func TestPaymentList_CSV(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"payments": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"payments": []map[string]any{
 			{"id": "pay-001", "paymentNumber": "P-00001", "amount": 200.00, "status": "Processed"},
 		},
 		"success": true,

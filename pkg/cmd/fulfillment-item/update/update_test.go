@@ -19,14 +19,14 @@ func TestFulfillmentItemUpdate_Success(t *testing.T) {
 		assert.Equal(t, "PUT", r.Method)
 		assert.Equal(t, "/v1/fulfillment-items/item-001", r.URL.Path)
 
-		var body map[string]interface{}
+		var body map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
 		assert.Equal(t, float64(10), body["quantity"])
 
 		w.WriteHeader(200)
 		// REAL response: only {processId, requestId, success, reasons} —
 		// the old fixture fabricated an "id" the API never returns.
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success":   true,
 			"processId": "proc-123",
 			"requestId": "req-456",

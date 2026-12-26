@@ -68,14 +68,14 @@ func runAudit(cmd *cobra.Command, opts *auditOptions, meterID string) error {
 			api.WithQuery("queryFromTime", opts.From),
 			api.WithQuery("queryToTime", opts.To),
 		},
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Real shape per the official API reference (doc-verified 2026-07-05,
 			// #486): {success, data:[{errorTime, timestamp, errorCode, errorMessage,
 			// payload, …}, …]} — data is an ARRAY of entries; the previous flat
 			// meterId key does not exist. The detail view summarizes; --json
 			// carries the full entries.
 			// LIVE-UNVERIFIED(meter auditTrail data[] entry shape and required queryFromTime/queryToTime params; since 2026-07-05; trigger: tenant with mediation/metering provisioned)
-			entries, _ := raw["data"].([]interface{})
+			entries, _ := raw["data"].([]any)
 			return []output.DetailField{
 				{Key: "Entries", Value: fmt.Sprintf("%d", len(entries))},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},

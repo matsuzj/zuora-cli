@@ -47,14 +47,14 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 		Method: "POST",
 		Path:   "/v1/accounts",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Account ID", Value: cmdutil.GetString(raw, "accountId")},
 				{Key: "Account Number", Value: cmdutil.GetString(raw, "accountNumber")},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if id := cmdutil.GetString(raw, "accountNumber"); id != "" {
 				return fmt.Sprintf("Account %s created.\n", id)
 			}

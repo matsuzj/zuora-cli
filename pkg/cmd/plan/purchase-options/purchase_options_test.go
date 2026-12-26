@@ -24,26 +24,26 @@ func TestPlanPurchaseOptions_Success(t *testing.T) {
 		body, err := io.ReadAll(r.Body)
 		require.NoError(t, err)
 
-		var payload map[string]interface{}
+		var payload map[string]any
 		err = json.Unmarshal(body, &payload)
 		require.NoError(t, err)
 
-		filters, ok := payload["filters"].([]interface{})
+		filters, ok := payload["filters"].([]any)
 		require.True(t, ok, "filters should be an array")
 		require.Len(t, filters, 1)
 
-		filter := filters[0].(map[string]interface{})
+		filter := filters[0].(map[string]any)
 		assert.Equal(t, "prp_id", filter["field"])
 		assert.Equal(t, "=", filter["operator"])
 
-		value := filter["value"].(map[string]interface{})
+		value := filter["value"].(map[string]any)
 		assert.Equal(t, "plan-123", value["string_value"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"data": []interface{}{
-				map[string]interface{}{
+			"data": []any{
+				map[string]any{
 					"id":   "po-9b1c6e42",
 					"name": "Purchase Option Fixture #483",
 				},

@@ -18,7 +18,7 @@ func TestChargeCreate_Success(t *testing.T) {
 		Path:     "/commerce/charges",
 		Headers:  map[string]string{"Content-Type": "application/json"},
 		JSONBody: `{"name":"Monthly Charge","plan_id":"plan-001"}`,
-		Respond: map[string]interface{}{
+		Respond: map[string]any{
 			"id":   "chg-001",
 			"name": "Monthly Charge",
 		},

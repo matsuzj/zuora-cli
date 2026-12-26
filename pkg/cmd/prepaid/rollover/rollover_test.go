@@ -19,7 +19,7 @@ func TestPrepaidRollover_Success(t *testing.T) {
 		Path:     "/v1/ppdd/rollover",
 		Headers:  map[string]string{"Content-Type": "application/json"},
 		JSONBody: `{"subscriptionNumber":"A-S001"}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	_, stderr, err := cmdtest.Run(t, "prepaid", newCmd, handler, "prepaid", "rollover", "--body", `{"subscriptionNumber":"A-S001"}`)

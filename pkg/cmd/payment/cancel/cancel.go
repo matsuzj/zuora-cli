@@ -46,7 +46,7 @@ func runCancel(cmd *cobra.Command, f *factory.Factory, paymentID string) error {
 		// Content-Type only when a body is present, so send an explicit empty
 		// JSON object — the same contract as invoice/billrun post.
 		Body: strings.NewReader("{}"),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				// The Payments response field is "number" (matching payment
@@ -58,7 +58,7 @@ func runCancel(cmd *cobra.Command, f *factory.Factory, paymentID string) error {
 				{Key: "Success", Value: cmdutil.GetBool(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Payment %s cancelled.\n", paymentID)
 		},
 	})

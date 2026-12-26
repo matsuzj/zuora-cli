@@ -31,9 +31,9 @@ func runGet(cmd *cobra.Command, f *factory.Factory, orderNumber string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/orders/%s", url.PathEscape(orderNumber)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Zuora GET /v1/orders/{orderNumber} returns data nested under "order" key
-			order, _ := raw["order"].(map[string]interface{})
+			order, _ := raw["order"].(map[string]any)
 			if order == nil {
 				order = raw
 			}

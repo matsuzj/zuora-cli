@@ -51,7 +51,7 @@ func runDelete(cmd *cobra.Command, f *factory.Factory, billRunID string) error {
 
 	return cmdutil.RenderDeleteResult(f.IOStreams, resp, fmtOpts,
 		fmt.Sprintf("Bill run %s deleted.\n", billRunID),
-		func(raw map[string]interface{}) []output.DetailField {
+		func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}

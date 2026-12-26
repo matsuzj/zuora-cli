@@ -15,9 +15,9 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 func TestOrderLineItemGet_Success(t *testing.T) {
 	// REAL response shape: the item nests under "orderLineItem" (the old flat
 	// fixture masked the bug — all 8 fields rendered empty live).
-	handler := cmdtest.OK(t, "GET", "/v1/order-line-items/OLI-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/order-line-items/OLI-001", map[string]any{
 		"success": true,
-		"orderLineItem": map[string]interface{}{
+		"orderLineItem": map[string]any{
 			"id":          "OLI-001",
 			"itemName":    "Widget",
 			"itemNumber":  "OLI-N-001",

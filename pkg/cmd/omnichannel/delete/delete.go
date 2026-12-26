@@ -59,7 +59,7 @@ func runDelete(cmd *cobra.Command, opts *deleteOptions, subscriptionKey string) 
 
 	return cmdutil.RenderDeleteResult(f.IOStreams, resp, fmtOpts,
 		fmt.Sprintf("Omni-channel subscription %s deleted.\n", subscriptionKey),
-		func(raw map[string]interface{}) []output.DetailField {
+		func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}

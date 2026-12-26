@@ -17,19 +17,19 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdSubmit(f) }
 
 func TestSubmit_Success(t *testing.T) {
-	var gotBody map[string]interface{}
+	var gotBody map[string]any
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "POST", r.Method)
 		assert.Equal(t, "/query/jobs", r.URL.Path)
 		json.NewDecoder(r.Body).Decode(&gotBody)
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"data": map[string]interface{}{"id": "job-9", "queryStatus": "accepted"}})
+		json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"id": "job-9", "queryStatus": "accepted"}})
 	})
 
 	stdout, stderr, err := cmdtest.Run(t, "data-query", newCmd, handler, "data-query", "submit", "SELECT 1", "--json")
 	require.NoError(t, err)
 	assert.Equal(t, "SELECT 1", gotBody["query"])
-	out, _ := gotBody["output"].(map[string]interface{})
+	out, _ := gotBody["output"].(map[string]any)
 	require.NotNil(t, out)
 	assert.Equal(t, "S3", out["target"])
 	assert.Contains(t, stdout, "job-9")

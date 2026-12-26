@@ -27,7 +27,7 @@ func TestChargeUpdateTiers_Success(t *testing.T) {
 			assert.JSONEq(t, `{"charge_id":"chg-001","tiers":[]}`, string(body))
 		}
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 		})
 	})

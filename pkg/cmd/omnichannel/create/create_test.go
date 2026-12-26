@@ -21,7 +21,7 @@ func TestOmnichannelCreate_Success(t *testing.T) {
 		assert.Equal(t, "application/json", r.Header.Get("Content-Type"))
 		// Body must reach the server intact (#484): a command that dropped or
 		// mangled the --body payload would fail here.
-		var payload map[string]interface{}
+		var payload map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&payload))
 		assert.Equal(t, "ext-sub-1", payload["externalSubscriptionId"])
 		assert.Equal(t, "AppleAppStore", payload["externalSourceSystem"])
@@ -30,7 +30,7 @@ func TestOmnichannelCreate_Success(t *testing.T) {
 		// accountNumber — the old subscriptionKey key does not exist, so the
 		// success message never fired.
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success":            true,
 			"subscriptionId":     "omni-id-1",
 			"subscriptionNumber": "OCS-00042",

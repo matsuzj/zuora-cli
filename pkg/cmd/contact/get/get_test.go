@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestContactGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/contacts/c-123", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/contacts/c-123", map[string]any{
 		"id": "c-123", "firstName": "John", "lastName": "Doe",
 		"workEmail": "j@example.com", "country": "US",
 		"address1": "1 Main St", "address2": "Suite 5",

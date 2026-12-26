@@ -37,7 +37,7 @@ func runGet(cmd *cobra.Command, f *factory.Factory, productKey string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "POST",
 		Path:   fmt.Sprintf("/commerce/products/%s", url.PathEscape(productKey)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Real keys are camelCase (startDate/endDate — the old snake_case
 			// start_date/end_date never existed, so the date rows were always
 			// blank), and the product object carries no top-level description.

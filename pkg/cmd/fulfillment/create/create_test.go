@@ -22,16 +22,16 @@ func TestFulfillmentCreate_Success(t *testing.T) {
 
 		// Body must reach the server intact (#484): a command that dropped or
 		// mangled the --body payload would fail here.
-		var payload map[string]interface{}
+		var payload map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&payload))
 		assert.Equal(t, "OLI-001", payload["orderLineItemId"])
 
 		w.WriteHeader(200)
 		// Real shape: bulk endpoint returns the created object under a
 		// "fulfillments" array (keyed by id/fulfillmentNumber), not a flat "key".
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"fulfillments": []map[string]interface{}{
+			"fulfillments": []map[string]any{
 				{"id": "8aca-ful-id", "fulfillmentNumber": "F-00000001"},
 			},
 		})
@@ -67,9 +67,9 @@ func TestFulfillmentCreate_SuccessFalse(t *testing.T) {
 func TestFulfillmentCreate_EmptyArraySuppressesSuccessMsg(t *testing.T) {
 	// Bulk endpoint returned no fulfillments: no id/number, so the "created."
 	// confirmation must be suppressed.
-	handler := cmdtest.OK(t, "POST", "/v1/fulfillments", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/v1/fulfillments", map[string]any{
 		"success":      true,
-		"fulfillments": []map[string]interface{}{},
+		"fulfillments": []map[string]any{},
 	})
 
 	_, stderr, err := cmdtest.Run(t, "fulfillment", newCmd, handler, "fulfillment", "create", "--body", `{"orderLineItemId":"OLI-001"}`)
@@ -79,9 +79,9 @@ func TestFulfillmentCreate_EmptyArraySuppressesSuccessMsg(t *testing.T) {
 
 func TestFulfillmentCreate_MultipleRendersFirst(t *testing.T) {
 	// Bulk array with >1 fulfillment: only the FIRST is rendered (firstFulfillment).
-	handler := cmdtest.OK(t, "POST", "/v1/fulfillments", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/v1/fulfillments", map[string]any{
 		"success": true,
-		"fulfillments": []map[string]interface{}{
+		"fulfillments": []map[string]any{
 			{"id": "id-1", "fulfillmentNumber": "F-00000001"},
 			{"id": "id-2", "fulfillmentNumber": "F-00000002"},
 		},

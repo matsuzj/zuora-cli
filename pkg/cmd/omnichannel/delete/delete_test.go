@@ -42,7 +42,7 @@ func TestOmnichannelDelete_JSON(t *testing.T) {
 }
 
 func TestOmnichannelDelete_BodyResponse(t *testing.T) {
-	handler := cmdtest.Status(t, "", "", http.StatusOK, map[string]interface{}{"success": true})
+	handler := cmdtest.Status(t, "", "", http.StatusOK, map[string]any{"success": true})
 
 	stdout, _, err := cmdtest.Run(t, "omnichannel", newCmd, handler, "omnichannel", "delete", "S-1", "--confirm")
 	require.NoError(t, err)

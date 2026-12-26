@@ -27,10 +27,10 @@ func TestProductListLegacy_Success(t *testing.T) {
 			assert.JSONEq(t, `{"page":0,"page_size":20}`, string(body))
 		}
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"data": []interface{}{
-				map[string]interface{}{
+			"data": []any{
+				map[string]any{
 					"id":   "prod-7c5e1b90",
 					"name": "Legacy Product Fixture #483",
 				},
@@ -52,9 +52,9 @@ func TestProductListLegacy_Success(t *testing.T) {
 // JSON-only command: the full envelope is emitted verbatim (there is no table
 // empty-state here), asserted structurally rather than via a substring.
 func TestProductListLegacy_EmptyData(t *testing.T) {
-	handler := cmdtest.OK(t, "POST", "/commerce/legacy/products/list", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/commerce/legacy/products/list", map[string]any{
 		"success": true,
-		"data":    []interface{}{},
+		"data":    []any{},
 	})
 
 	stdout, _, err := cmdtest.Run(t, "product", newCmd, handler, "product", "list-legacy", "--body", `{"page":0,"page_size":20}`)

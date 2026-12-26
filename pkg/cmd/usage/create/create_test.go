@@ -26,7 +26,7 @@ func TestUsageCreate_Success(t *testing.T) {
 			assert.JSONEq(t, `{"AccountId":"abc","Quantity":10}`, string(body))
 		}
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"Success": true,
 			"Id":      "2c92a0f96bd...abc",
 		})

@@ -16,9 +16,9 @@ func TestMeterStatus_Success(t *testing.T) {
 	// Doc-verified mediation envelope (#486): {success, data:{runStatus,
 	// runStatusDescription}} — the old flat meterId/version/status/runType/
 	// startTime/endTime fixture encoded keys the API never returns.
-	handler := cmdtest.OK(t, "GET", "/meters/meter123/1/runStatus", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/meters/meter123/1/runStatus", map[string]any{
 		"success": true,
-		"data": map[string]interface{}{
+		"data": map[string]any{
 			"runStatus":            13,
 			"runStatusDescription": "CONSUME_COMPLETED",
 		},

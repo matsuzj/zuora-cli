@@ -47,7 +47,7 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 		Method: "POST",
 		Path:   "/v1/orders",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Order Number", Value: cmdutil.GetString(raw, "orderNumber")},
 				{Key: "Account Number", Value: cmdutil.GetString(raw, "accountNumber")},
@@ -55,7 +55,7 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if num := cmdutil.GetString(raw, "orderNumber"); num != "" {
 				return fmt.Sprintf("Order %s created.\n", num)
 			}

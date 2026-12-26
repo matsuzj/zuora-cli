@@ -14,7 +14,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdDelete(f) }
 
 func TestContactDelete_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "DELETE", "/v1/contacts/c-123", map[string]interface{}{
+	handler := cmdtest.OK(t, "DELETE", "/v1/contacts/c-123", map[string]any{
 		"success": true,
 	})
 
@@ -36,7 +36,7 @@ func TestContactDelete_EmptyBodyJSON(t *testing.T) {
 }
 
 func TestContactDelete_BodyMissingSuccess(t *testing.T) {
-	handler := cmdtest.Status(t, "", "", 200, map[string]interface{}{})
+	handler := cmdtest.Status(t, "", "", 200, map[string]any{})
 
 	_, stderr, err := cmdtest.Run(t, "contact", newCmd, handler, "contact", "delete", "c-1", "--confirm")
 	require.NoError(t, err)

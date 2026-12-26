@@ -48,7 +48,7 @@ func runApply(cmd *cobra.Command, opts *applyOptions, paymentID string) error {
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/payments/%s/apply", url.PathEscape(paymentID)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				// The Payments response field is "number" (matching get/
@@ -60,7 +60,7 @@ func runApply(cmd *cobra.Command, opts *applyOptions, paymentID string) error {
 				{Key: "Success", Value: cmdutil.GetBool(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Payment %s applied.\n", paymentID)
 		},
 	})

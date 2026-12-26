@@ -19,8 +19,8 @@ func TestAccountList_Table(t *testing.T) {
 		assert.Equal(t, "/object-query/accounts", r.URL.Path)
 		assert.Equal(t, "10", r.URL.Query().Get("pageSize"))
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"data": []map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
+			"data": []map[string]any{
 				{"id": "id-1", "name": "Acme Corp", "accountNumber": "A001", "status": "Active", "balance": 100.50, "createdDate": "2025-01-01"},
 			},
 		})
@@ -34,8 +34,8 @@ func TestAccountList_Table(t *testing.T) {
 }
 
 func TestAccountList_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"data": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"data": []map[string]any{
 			{"id": "id-1", "name": "Acme"},
 		},
 	})
@@ -50,7 +50,7 @@ func TestAccountList_Filter(t *testing.T) {
 		filters := r.URL.Query()["filter[]"]
 		assert.Equal(t, []string{"status.EQ:Active"}, filters)
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"data": []interface{}{}})
+		json.NewEncoder(w).Encode(map[string]any{"data": []any{}})
 	})
 
 	_, _, err := cmdtest.Run(t, "account", newCmd, handler, "account", "list", "--filter", "status.EQ:Active")
@@ -58,8 +58,8 @@ func TestAccountList_Filter(t *testing.T) {
 }
 
 func TestAccountList_JQ(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"data": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"data": []map[string]any{
 			{"id": "id-1", "name": "Acme"},
 			{"id": "id-2", "name": "Beta"},
 		},

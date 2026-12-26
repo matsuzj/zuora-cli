@@ -18,7 +18,7 @@ func TestSubscriptionRenew_Success(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/subscriptions/SUB-001/renew",
 		JSONBody: `{"collect":true}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	stdout, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "renew", "SUB-001", "--body", `{"collect":true}`)
@@ -34,7 +34,7 @@ func TestSubscriptionRenew_WithoutBody(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/subscriptions/SUB-001/renew",
 		JSONBody: `{}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	_, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "renew", "SUB-001")

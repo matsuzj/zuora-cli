@@ -196,14 +196,14 @@ func TestConfigList_JSON(t *testing.T) {
 	stdout, _, err := cmdtest.Run(t, "", newCmd, nil, "config", "list", "--json")
 	require.NoError(t, err)
 
-	var got map[string]interface{}
+	var got map[string]any
 	require.NoError(t, json.Unmarshal([]byte(stdout), &got),
 		"config list --json must emit valid JSON, not plain text")
 	assert.Equal(t, "sandbox", got["active_environment"])
 	assert.Equal(t, "2025-08-12", got["zuora_version"])
-	envs, ok := got["environments"].(map[string]interface{})
+	envs, ok := got["environments"].(map[string]any)
 	require.True(t, ok, "environments must be a nested object")
-	sandbox, ok := envs["sandbox"].(map[string]interface{})
+	sandbox, ok := envs["sandbox"].(map[string]any)
 	require.True(t, ok, "sandbox environment must be present")
 	assert.Equal(t, true, sandbox["active"])
 	assert.Contains(t, sandbox["baseUrl"], "rest.apisandbox.zuora.com")

@@ -39,7 +39,7 @@ var sensitiveKeys = map[string]bool{
 // field structure to mask) — request bodies are JSON-validated upstream and
 // Zuora responses are JSON, so this is the normal path.
 func maskSecrets(body []byte) []byte {
-	var v interface{}
+	var v any
 	if err := json.Unmarshal(body, &v); err != nil {
 		return body
 	}
@@ -60,9 +60,9 @@ func normalizeMaskKey(k string) string {
 	return k
 }
 
-func maskValue(v interface{}) interface{} {
+func maskValue(v any) any {
 	switch t := v.(type) {
-	case map[string]interface{}:
+	case map[string]any:
 		for k, val := range t {
 			if sensitiveKeys[normalizeMaskKey(k)] {
 				t[k] = redactedValue
@@ -71,7 +71,7 @@ func maskValue(v interface{}) interface{} {
 			}
 		}
 		return t
-	case []interface{}:
+	case []any:
 		for i, item := range t {
 			t[i] = maskValue(item)
 		}

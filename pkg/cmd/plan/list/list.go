@@ -67,7 +67,7 @@ func runList(cmd *cobra.Command, opts *listOptions) error {
 	// no success flag (Commerce is unprovisioned on the dev sandbox, so the
 	// shape comes from the published API reference, like the #435 batch).
 	var envelope struct {
-		Values []map[string]interface{} `json:"values"`
+		Values []map[string]any `json:"values"`
 	}
 	if err := json.Unmarshal(resp.Body, &envelope); err != nil {
 		return fmt.Errorf("parsing response: %w", err)

@@ -18,9 +18,9 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdFiles(f) }
 // id/versionNumber/pdfFileUrl. The old fixture used "files", which the raw-JSON
 // dump masked; the table build reads "invoiceFiles", so a wrong key renders an
 // empty table and fails the row assertions below.
-func realFilesResponse() map[string]interface{} {
-	return map[string]interface{}{
-		"invoiceFiles": []map[string]interface{}{
+func realFilesResponse() map[string]any {
+	return map[string]any{
+		"invoiceFiles": []map[string]any{
 			{
 				"id":            "file-001",
 				"versionNumber": 1770622200033,
@@ -50,9 +50,9 @@ func TestInvoiceFiles_JSON(t *testing.T) {
 	stdout, _, err := cmdtest.Run(t, "invoice", newCmd, handler, "invoice", "files", "inv-001", "--json")
 	require.NoError(t, err)
 
-	var got map[string]interface{}
+	var got map[string]any
 	require.NoError(t, json.Unmarshal([]byte(stdout), &got), "--json must emit valid JSON")
-	arr, ok := got["invoiceFiles"].([]interface{})
+	arr, ok := got["invoiceFiles"].([]any)
 	require.True(t, ok, "invoiceFiles array must be present in --json output")
 	require.Len(t, arr, 1)
 }

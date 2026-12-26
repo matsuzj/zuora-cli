@@ -13,9 +13,9 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestFulfillmentGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/fulfillments/F-00000001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/fulfillments/F-00000001", map[string]any{
 		"success": true,
-		"fulfillment": map[string]interface{}{
+		"fulfillment": map[string]any{
 			"id":                "8aca-ful-id",
 			"fulfillmentNumber": "F-00000001",
 			"state":             "Executed",

@@ -31,7 +31,7 @@ func runVersions(cmd *cobra.Command, f *factory.Factory, key, version string) er
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/subscriptions/%s/versions/%s", url.PathEscape(key), url.PathEscape(version)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				{Key: "Subscription Number", Value: cmdutil.GetString(raw, "subscriptionNumber")},

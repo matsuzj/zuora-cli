@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdRun(f) }
 
 func TestMeterRun_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "POST", "/meters/run/meter123/1", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/meters/run/meter123/1", map[string]any{
 		"success": true,
 		"message": "Meter run started",
 	})

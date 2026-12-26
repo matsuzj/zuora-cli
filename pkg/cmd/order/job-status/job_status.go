@@ -97,7 +97,7 @@ func runJobStatus(cmd *cobra.Command, f *factory.Factory, opts *jobStatusOptions
 
 		fmtOpts := output.FromCmd(cmd)
 
-		var raw map[string]interface{}
+		var raw map[string]any
 		if err := json.Unmarshal(resp.Body, &raw); err != nil {
 			return fmt.Errorf("parsing response: %w", err)
 		}
@@ -115,11 +115,11 @@ func runJobStatus(cmd *cobra.Command, f *factory.Factory, opts *jobStatusOptions
 		// object, so it must be descended into, not rendered via GetString
 		// (which would print an unreadable Go-map representation). The Job ID
 		// row echoes the argument the user queried, which is always correct.
-		result, _ := raw["result"].(map[string]interface{})
+		result, _ := raw["result"].(map[string]any)
 
 		var subNumber string
-		if subs, ok := result["subscriptions"].([]interface{}); ok && len(subs) > 0 {
-			if sub0, ok := subs[0].(map[string]interface{}); ok {
+		if subs, ok := result["subscriptions"].([]any); ok && len(subs) > 0 {
+			if sub0, ok := subs[0].(map[string]any); ok {
 				subNumber = cmdutil.GetString(sub0, "subscriptionNumber")
 			}
 		}
@@ -165,14 +165,14 @@ func runJobStatus(cmd *cobra.Command, f *factory.Factory, opts *jobStatusOptions
 // Go-map dump, so the row is blank instead of garbage. The failed-job shape is
 // not live-verified — only the null (success) case is — so the extraction is
 // defensive by design.
-func formatJobErrors(v interface{}) string {
-	arr, ok := v.([]interface{})
+func formatJobErrors(v any) string {
+	arr, ok := v.([]any)
 	if !ok || len(arr) == 0 {
 		return ""
 	}
 	var msgs []string
 	for _, e := range arr {
-		m, ok := e.(map[string]interface{})
+		m, ok := e.(map[string]any)
 		if !ok {
 			continue
 		}

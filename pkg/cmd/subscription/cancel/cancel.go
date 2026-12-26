@@ -74,7 +74,7 @@ func runCancel(cmd *cobra.Command, f *factory.Factory, opts *cancelOptions, key 
 			return err
 		}
 	} else {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"cancellationPolicy": opts.Policy,
 		}
 		if opts.EffectiveDate != "" {
@@ -91,13 +91,13 @@ func runCancel(cmd *cobra.Command, f *factory.Factory, opts *cancelOptions, key 
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/subscriptions/%s/cancel", url.PathEscape(key)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Subscription ID", Value: cmdutil.GetString(raw, "subscriptionId")},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Subscription %s cancelled.\n", key)
 		},
 	})

@@ -57,7 +57,7 @@ func runDelete(cmd *cobra.Command, opts *deleteOptions, orderNumber string) erro
 
 	return cmdutil.RenderDeleteResult(f.IOStreams, resp, fmtOpts,
 		fmt.Sprintf("Order %s deleted.\n", orderNumber),
-		func(raw map[string]interface{}) []output.DetailField {
+		func(raw map[string]any) []output.DetailField {
 			fields := []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}

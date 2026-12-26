@@ -20,19 +20,19 @@ func TestChargeGet_Success(t *testing.T) {
 		assert.Equal(t, "POST", r.Method)
 		assert.Equal(t, "/commerce/charges/query", r.URL.Path)
 		body, _ := io.ReadAll(r.Body)
-		var reqBody map[string]interface{}
+		var reqBody map[string]any
 		json.Unmarshal(body, &reqBody)
 		assert.Equal(t, "CK-001", reqBody["product_rate_plan_charge_key"])
 		// Doc-verified shape (#453): bare top-level PRPC object, no success
 		// flag; pricingSummary is an array of display strings.
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"id":                          "charge-001",
 			"name":                        "Monthly Charge",
 			"productRatePlanChargeNumber": "PRPC-00000279",
 			"chargeType":                  "recurring",
 			"chargeModel":                 "flat_fee",
-			"pricingSummary":              []interface{}{"USD100", "JPY9800"},
+			"pricingSummary":              []any{"USD100", "JPY9800"},
 			"unitOfMeasure":               "License",
 			"triggerEvent":                "contract_effective",
 			"taxMode":                     "tax_exclusive",

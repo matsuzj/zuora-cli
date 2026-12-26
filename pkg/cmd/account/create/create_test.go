@@ -35,7 +35,7 @@ func TestAccountCreate_Success(t *testing.T) {
 			assert.JSONEq(t, `{"name":"Test"}`, string(body))
 		}
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success":       true,
 			"accountId":     "id-123",
 			"accountNumber": "A00099",

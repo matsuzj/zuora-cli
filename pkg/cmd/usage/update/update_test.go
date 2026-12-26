@@ -24,7 +24,7 @@ func TestUsageUpdate_Success(t *testing.T) {
 		// The full --body payload must reach the server intact. (#484)
 		assert.JSONEq(t, `{"Quantity":20}`, string(body))
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"Success": true,
 			"Id":      "usage123",
 		})

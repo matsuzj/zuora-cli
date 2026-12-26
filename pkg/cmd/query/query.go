@@ -164,7 +164,7 @@ func runQuery(cmd *cobra.Command, opts *queryOptions, zoql string) (retErr error
 	// Build combined JSON for --json/--jq/--template
 	// done reflects whether the full result set is present (API complete AND no CLI truncation)
 	isDone := result.Done && !limitTrimmed
-	combinedMap := map[string]interface{}{
+	combinedMap := map[string]any{
 		"records": allRecords,
 		"size":    len(allRecords),
 		"done":    isDone,
@@ -202,10 +202,10 @@ func runQuery(cmd *cobra.Command, opts *queryOptions, zoql string) (retErr error
 }
 
 type queryResult struct {
-	Records      []map[string]interface{} `json:"records"`
-	Size         int                      `json:"size"`
-	Done         bool                     `json:"done"`
-	QueryLocator string                   `json:"queryLocator"`
+	Records      []map[string]any `json:"records"`
+	Size         int              `json:"size"`
+	Done         bool             `json:"done"`
+	QueryLocator string           `json:"queryLocator"`
 }
 
 // decodeQueryResult decodes a ZOQL response using json.Number for all numbers,
@@ -217,7 +217,7 @@ func decodeQueryResult(body []byte, v *queryResult) error {
 }
 
 // extractColumns returns sorted column names from all records (union of all keys).
-func extractColumns(records []map[string]interface{}) []string {
+func extractColumns(records []map[string]any) []string {
 	if len(records) == 0 {
 		return nil
 	}
@@ -236,7 +236,7 @@ func extractColumns(records []map[string]interface{}) []string {
 }
 
 // buildRows converts records to a 2D string slice based on column order.
-func buildRows(records []map[string]interface{}, columns []string) [][]string {
+func buildRows(records []map[string]any, columns []string) [][]string {
 	rows := make([][]string, len(records))
 	for i, rec := range records {
 		row := make([]string, len(columns))
@@ -253,9 +253,9 @@ func buildRows(records []map[string]interface{}, columns []string) [][]string {
 // formatCell renders a record value for a table/CSV cell. Scalars use their
 // natural string form; nested objects/arrays are JSON-encoded so they read as
 // JSON rather than Go's map[...] / [...] syntax.
-func formatCell(v interface{}) string {
+func formatCell(v any) string {
 	switch v.(type) {
-	case map[string]interface{}, []interface{}:
+	case map[string]any, []any:
 		if b, err := json.Marshal(v); err == nil {
 			return string(b)
 		}

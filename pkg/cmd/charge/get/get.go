@@ -44,9 +44,9 @@ func runGet(cmd *cobra.Command, f *factory.Factory, key string) error {
 		Method: "POST",
 		Path:   "/commerce/charges/query",
 		Body:   bytes.NewReader(payload),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			var pricing string
-			if arr, ok := raw["pricingSummary"].([]interface{}); ok {
+			if arr, ok := raw["pricingSummary"].([]any); ok {
 				parts := make([]string, 0, len(arr))
 				for _, v := range arr {
 					if s, ok := v.(string); ok {

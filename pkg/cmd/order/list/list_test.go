@@ -15,8 +15,8 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdList(f) }
 
 func TestOrderList_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/orders", map[string]interface{}{
-		"orders": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/orders", map[string]any{
+		"orders": []map[string]any{
 			{
 				"orderNumber":           "O-00000001",
 				"status":                "Completed",
@@ -45,8 +45,8 @@ func TestOrderList_WithStatusFilter(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "Completed", r.URL.Query().Get("status"))
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"orders": []map[string]interface{}{},
+		json.NewEncoder(w).Encode(map[string]any{
+			"orders": []map[string]any{},
 		})
 	})
 
@@ -66,8 +66,8 @@ func TestOrderList_ScopeFlags(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.flag, func(t *testing.T) {
-			handler := cmdtest.OK(t, "GET", tc.path, map[string]interface{}{
-				"orders": []map[string]interface{}{{"orderNumber": "O-00000001"}},
+			handler := cmdtest.OK(t, "GET", tc.path, map[string]any{
+				"orders": []map[string]any{{"orderNumber": "O-00000001"}},
 			})
 			stdout, _, err := cmdtest.Run(t, "order", newCmd, handler, "order", "list", "--"+tc.flag, tc.value)
 			require.NoError(t, err)
@@ -78,8 +78,8 @@ func TestOrderList_ScopeFlags(t *testing.T) {
 
 // TestOrderList_SubscriptionPending folds in the former list-pending command.
 func TestOrderList_SubscriptionPending(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/orders/subscription/A-S00000001/pending", map[string]interface{}{
-		"orders": []map[string]interface{}{{"orderNumber": "O-PENDING"}},
+	handler := cmdtest.OK(t, "GET", "/v1/orders/subscription/A-S00000001/pending", map[string]any{
+		"orders": []map[string]any{{"orderNumber": "O-PENDING"}},
 	})
 	stdout, _, err := cmdtest.Run(t, "order", newCmd, handler, "order", "list", "--subscription", "A-S00000001", "--pending")
 	require.NoError(t, err)
@@ -109,8 +109,8 @@ func TestOrderList_NextPageHint(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			handler := cmdtest.OK(t, "GET", tc.path, map[string]interface{}{
-				"orders":   []map[string]interface{}{{"orderNumber": "O-00000001"}},
+			handler := cmdtest.OK(t, "GET", tc.path, map[string]any{
+				"orders":   []map[string]any{{"orderNumber": "O-00000001"}},
 				"nextPage": "https://api.example.com" + tc.path + "?page=2",
 			})
 
@@ -137,8 +137,8 @@ func TestOrderList_ScopesMutuallyExclusive(t *testing.T) {
 }
 
 func TestOrderList_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"orders": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"orders": []map[string]any{
 			{"orderNumber": "O-00000001"},
 		},
 	})

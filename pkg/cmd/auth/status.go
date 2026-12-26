@@ -74,11 +74,11 @@ func runStatus(cmd *cobra.Command, f *factory.Factory) error {
 	// route only the format-flag paths through the shared renderer.
 	fmtOpts := output.FromCmd(cmd)
 	if fmtOpts.JSON || fmtOpts.JQ != "" || fmtOpts.Template != "" || fmtOpts.CSV {
-		data := map[string]interface{}{
+		data := map[string]any{
 			"environment": envName,
 			"baseUrl":     env.BaseURL,
 			"credentials": credEnum,
-			"token": map[string]interface{}{
+			"token": map[string]any{
 				"status":    tokenState,
 				"expiresAt": expiresAt,
 			},

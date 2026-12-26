@@ -30,14 +30,14 @@ func runActivate(cmd *cobra.Command, f *factory.Factory, orderNumber string) err
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/orders/%s/activate", url.PathEscape(orderNumber)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Order Number", Value: cmdutil.GetString(raw, "orderNumber")},
 				{Key: "Status", Value: cmdutil.GetString(raw, "status")},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Order %s activated.\n", orderNumber)
 		},
 	})

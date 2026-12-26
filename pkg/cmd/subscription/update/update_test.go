@@ -18,7 +18,7 @@ func TestSubscriptionUpdate_Success(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/subscriptions/SUB-001",
 		JSONBody: `{"notes":"updated"}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	stdout, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "update", "SUB-001", "--body", `{"notes":"updated"}`)

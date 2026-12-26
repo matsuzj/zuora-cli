@@ -13,9 +13,9 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdUsageRateDetail(f) }
 
 func TestInvoiceUsageRateDetail_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/invoices/invoice-item/item-001/usage-rate-detail", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/invoices/invoice-item/item-001/usage-rate-detail", map[string]any{
 		"success": true,
-		"usageData": []map[string]interface{}{
+		"usageData": []map[string]any{
 			{"unitOfMeasure": "GB-483", "quantity": 4831},
 		},
 	})

@@ -35,8 +35,8 @@ func TestCreditMemoList_Success(t *testing.T) {
 		assert.Equal(t, "A00000001", r.URL.Query().Get("accountNumber"))
 		assert.Equal(t, "Posted", r.URL.Query().Get("status"))
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"creditmemos": []map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"creditmemos": []map[string]any{
 				{
 					"id":              "cm-001",
 					"number":          "CM00001",
@@ -70,8 +70,8 @@ func TestCreditMemoList_NoFilter(t *testing.T) {
 		// No filters → no query params besides none required.
 		assert.Empty(t, r.URL.Query().Get("accountId"))
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"creditmemos": []map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"creditmemos": []map[string]any{
 				{"id": "cm-001", "number": "CM00001", "amount": 10.0, "status": "Draft"},
 			},
 			"success": true,
@@ -84,8 +84,8 @@ func TestCreditMemoList_NoFilter(t *testing.T) {
 }
 
 func TestCreditMemoList_CSV(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/creditmemos", map[string]interface{}{
-		"creditmemos": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/creditmemos", map[string]any{
+		"creditmemos": []map[string]any{
 			{"id": "cm-001", "number": "CM00001", "amount": 100.5, "unappliedAmount": 25.25, "status": "Posted", "accountNumber": "A1"},
 		},
 		"success": true,
@@ -112,7 +112,7 @@ func TestCreditMemoList_AccountIDMapsToAccountIdQuery(t *testing.T) {
 		assert.Equal(t, "acct-123", r.URL.Query().Get("accountId"))
 		assert.Empty(t, r.URL.Query().Get("accountNumber"), "--account-id must not populate accountNumber")
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{"creditmemos": []map[string]interface{}{}, "success": true})
+		_ = json.NewEncoder(w).Encode(map[string]any{"creditmemos": []map[string]any{}, "success": true})
 	})
 
 	_, _, err := cmdtest.Run(t, "creditmemo", newCmd, handler, "creditmemo", "list", "--account-id", "acct-123")
@@ -123,8 +123,8 @@ func TestCreditMemoList_CSVHeaderAndColumnOrder(t *testing.T) {
 	// The CSV header row and column ORDER are a compatibility contract for scripts
 	// (cut -d, / fixed columns). Pin them so a Columns reorder/rename is a visible,
 	// reviewed change rather than a silent break.
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"creditmemos": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"creditmemos": []map[string]any{
 			{"id": "cm-001", "number": "CM00001", "creditMemoDate": "2026-01-15", "amount": 100.5, "unappliedAmount": 25.25, "status": "Posted", "accountNumber": "A1"},
 		},
 		"success": true,

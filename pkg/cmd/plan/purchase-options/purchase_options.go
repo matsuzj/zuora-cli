@@ -49,8 +49,8 @@ func runPurchaseOptions(cmd *cobra.Command, opts *purchaseOptionsOpts) error {
 		return err
 	}
 
-	payload := map[string]interface{}{
-		"filters": []map[string]interface{}{
+	payload := map[string]any{
+		"filters": []map[string]any{
 			{
 				"field":    "prp_id",
 				"operator": "=",

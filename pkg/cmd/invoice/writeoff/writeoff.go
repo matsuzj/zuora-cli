@@ -71,14 +71,14 @@ func runWriteoff(cmd *cobra.Command, opts *writeoffOptions, invoiceID string) er
 		Path:    fmt.Sprintf("/v1/invoices/%s/write-off", url.PathEscape(invoiceID)),
 		Body:    emptyBody,
 		ReqOpts: reqOpts,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// A successful write-off returns the generated credit memo, nested
 			// under "creditMemo". Surface its id when present; the full object
 			// is in --json.
 			fields := []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
-			if cm, ok := raw["creditMemo"].(map[string]interface{}); ok {
+			if cm, ok := raw["creditMemo"].(map[string]any); ok {
 				fields = append(fields,
 					output.DetailField{Key: "Credit Memo ID", Value: cmdutil.GetString(cm, "id")},
 					output.DetailField{Key: "Credit Memo Number", Value: cmdutil.GetString(cm, "number")},
@@ -86,7 +86,7 @@ func runWriteoff(cmd *cobra.Command, opts *writeoffOptions, invoiceID string) er
 			}
 			return fields
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Invoice %s written off.\n", invoiceID)
 		},
 	})

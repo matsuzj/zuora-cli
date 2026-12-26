@@ -38,15 +38,15 @@ func TestRun_PollsThenDownloads(t *testing.T) {
 	defer func() { dqutil.DownloadClientForTest = nil }()
 
 	handler := cmdtest.Route(t, map[string]http.HandlerFunc{
-		"/query/jobs": cmdtest.OK(t, "POST", "", map[string]interface{}{
-			"data": map[string]interface{}{"id": "job-1", "queryStatus": "accepted"},
+		"/query/jobs": cmdtest.OK(t, "POST", "", map[string]any{
+			"data": map[string]any{"id": "job-1", "queryStatus": "accepted"},
 		}),
 		"/query/jobs/job-1": cmdtest.Sequence(
-			cmdtest.OK(t, "GET", "", map[string]interface{}{
-				"data": map[string]interface{}{"id": "job-1", "queryStatus": "in_progress", "outputRows": "1"},
+			cmdtest.OK(t, "GET", "", map[string]any{
+				"data": map[string]any{"id": "job-1", "queryStatus": "in_progress", "outputRows": "1"},
 			}),
-			cmdtest.OK(t, "GET", "", map[string]interface{}{
-				"data": map[string]interface{}{"id": "job-1", "queryStatus": "completed", "outputRows": "1", "dataFile": resultSrv.URL + "/result"},
+			cmdtest.OK(t, "GET", "", map[string]any{
+				"data": map[string]any{"id": "job-1", "queryStatus": "completed", "outputRows": "1", "dataFile": resultSrv.URL + "/result"},
 			}),
 		),
 	})
@@ -164,15 +164,15 @@ func TestRun_GlobalTimeoutNoMisleadingMessage(t *testing.T) {
 // to the terminal via stderr.
 func TestRun_PollLineSanitized(t *testing.T) {
 	handler := cmdtest.Route(t, map[string]http.HandlerFunc{
-		"/query/jobs": cmdtest.OK(t, "POST", "", map[string]interface{}{
-			"data": map[string]interface{}{"id": "job-1", "queryStatus": "accepted\x1b[2J\x1b[H"},
+		"/query/jobs": cmdtest.OK(t, "POST", "", map[string]any{
+			"data": map[string]any{"id": "job-1", "queryStatus": "accepted\x1b[2J\x1b[H"},
 		}),
 		"/query/jobs/job-1": cmdtest.Sequence(
-			cmdtest.OK(t, "GET", "", map[string]interface{}{
-				"data": map[string]interface{}{"id": "job-1", "queryStatus": "in_progress\x1b[31m", "outputRows": "3"},
+			cmdtest.OK(t, "GET", "", map[string]any{
+				"data": map[string]any{"id": "job-1", "queryStatus": "in_progress\x1b[31m", "outputRows": "3"},
 			}),
-			cmdtest.OK(t, "GET", "", map[string]interface{}{
-				"data": map[string]interface{}{"id": "job-1", "queryStatus": "completed", "outputRows": "3"},
+			cmdtest.OK(t, "GET", "", map[string]any{
+				"data": map[string]any{"id": "job-1", "queryStatus": "completed", "outputRows": "3"},
 			}),
 		),
 	})

@@ -81,13 +81,13 @@ func runUpload(cmd *cobra.Command, opts *uploadOptions) error {
 		ReqOpts: []api.RequestOption{
 			api.WithHeader("Content-Type", writer.FormDataContentType()),
 		},
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 				{Key: "Check Import Status", Value: cmdutil.GetString(raw, "checkImportStatus")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return "Usage file uploaded.\n"
 		},
 	})

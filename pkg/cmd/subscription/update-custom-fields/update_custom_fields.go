@@ -44,12 +44,12 @@ func runUpdateCustomFields(cmd *cobra.Command, f *factory.Factory, num, ver, bod
 		Path: fmt.Sprintf("/v1/subscriptions/%s/versions/%s/customFields",
 			url.PathEscape(num), url.PathEscape(ver)),
 		Body: bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return "Custom fields updated.\n"
 		},
 	})

@@ -29,11 +29,11 @@ func TestMeterAudit_Success(t *testing.T) {
 
 		// Doc-verified mediation envelope (#486): data is an ARRAY of entries.
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"data": []interface{}{
-				map[string]interface{}{"timestamp": "2026-01-02T03:04:05Z", "errorCode": "E-1", "errorMessage": "boom"},
-				map[string]interface{}{"timestamp": "2026-01-03T03:04:05Z", "errorCode": "E-2", "errorMessage": "bang"},
+			"data": []any{
+				map[string]any{"timestamp": "2026-01-02T03:04:05Z", "errorCode": "E-1", "errorMessage": "boom"},
+				map[string]any{"timestamp": "2026-01-03T03:04:05Z", "errorCode": "E-2", "errorMessage": "bang"},
 			},
 		})
 	})

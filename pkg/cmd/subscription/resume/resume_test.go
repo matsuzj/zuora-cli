@@ -17,11 +17,11 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdResume(f) }
 func TestResume_WithPolicy(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "PUT", r.Method)
-		var body map[string]interface{}
+		var body map[string]any
 		json.NewDecoder(r.Body).Decode(&body)
 		assert.Equal(t, "SpecificDate", body["resumePolicy"])
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"success": true})
+		json.NewEncoder(w).Encode(map[string]any{"success": true})
 	})
 
 	_, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "resume", "A-S001", "--policy", "SpecificDate", "--resume-date", "2026-05-01")

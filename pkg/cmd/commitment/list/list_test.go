@@ -23,9 +23,9 @@ func TestCommitmentList_Success(t *testing.T) {
 		// with flat items — the old fixture's success flag and commitmentKey
 		// item field do not exist in the documented 200 schema.
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"total": 1, "page": 1, "page_size": 20,
-			"commitments": []map[string]interface{}{{
+			"commitments": []map[string]any{{
 				"id":               "cmt-id-1",
 				"commitmentNumber": "CMT-00042",
 				"name":             "Fixture Commitment",
@@ -55,7 +55,7 @@ func TestCommitmentList_TypeFilter(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "MaxCommitment", r.URL.Query().Get("type"))
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"commitments": []interface{}{}})
+		json.NewEncoder(w).Encode(map[string]any{"commitments": []any{}})
 	})
 	_, stderr, err := cmdtest.Run(t, "commitment", newCmd, handler, "commitment", "list", "--account-number", "A1", "--type", "MaxCommitment")
 	require.NoError(t, err)

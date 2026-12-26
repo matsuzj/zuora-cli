@@ -31,13 +31,13 @@ func runDebug(cmd *cobra.Command, f *factory.Factory, meterID, version string) e
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "POST",
 		Path:   fmt.Sprintf("/meters/debug/%s/%s", url.PathEscape(meterID), url.PathEscape(version)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 				{Key: "Message", Value: cmdutil.GetString(raw, "message")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return "Meter debug started.\n"
 		},
 	})

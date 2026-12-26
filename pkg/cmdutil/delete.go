@@ -26,13 +26,13 @@ import (
 // render for shape 3 — the same convention as RunDetail.SuccessMsg
 // (user-approved delete unification, 2026-06-12). fields builds the detail
 // rows for shape 3; pass nil to treat a JSON body like shape 2.
-func RenderDeleteResult(ios *iostreams.IOStreams, resp *api.Response, opts output.FormatOptions, humanMsg string, fields func(raw map[string]interface{}) []output.DetailField) error {
+func RenderDeleteResult(ios *iostreams.IOStreams, resp *api.Response, opts output.FormatOptions, humanMsg string, fields func(raw map[string]any) []output.DetailField) error {
 	body := bytes.TrimSpace(resp.Body)
 	if resp.StatusCode == 204 || len(body) == 0 || !json.Valid(body) || fields == nil {
 		return output.RenderSuccess(ios, opts, humanMsg)
 	}
 
-	var raw map[string]interface{}
+	var raw map[string]any
 	if err := json.Unmarshal(body, &raw); err != nil {
 		return fmt.Errorf("parsing response: %w", err)
 	}

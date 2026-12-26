@@ -43,7 +43,7 @@ func runSignup(cmd *cobra.Command, f *factory.Factory, body string) error {
 		Method: "POST",
 		Path:   "/v1/sign-up",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// The Sign-Up API returns the immediate follow-on references a
 			// completing onboarding flow needs next (order/invoice/payment/
 			// credit-memo numbers) alongside the account+subscription. These are
@@ -69,7 +69,7 @@ func runSignup(cmd *cobra.Command, f *factory.Factory, body string) error {
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if num := cmdutil.GetString(raw, "accountNumber"); num != "" {
 				return fmt.Sprintf("Sign-up complete. Account %s created.\n", num)
 			}

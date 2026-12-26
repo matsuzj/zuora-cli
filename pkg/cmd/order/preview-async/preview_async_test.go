@@ -15,13 +15,13 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdPreviewAsync(f) }
 
 func TestOrderPreviewAsync_Success(t *testing.T) {
-	var gotBody map[string]interface{}
+	var gotBody map[string]any
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "POST", r.Method)
 		assert.Equal(t, "/v1/async/orders/preview", r.URL.Path)
 		_ = json.NewDecoder(r.Body).Decode(&gotBody)
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 			"jobId":   "JOB-00000001",
 		})

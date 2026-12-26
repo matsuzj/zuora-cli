@@ -25,8 +25,8 @@ func TestContactList_RejectsStrayArg(t *testing.T) {
 }
 
 func TestContactList_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "POST", "/v1/action/query", map[string]interface{}{
-		"records": []map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/v1/action/query", map[string]any{
+		"records": []map[string]any{
 			{"Id": "c-1", "FirstName": "John", "LastName": "Doe", "WorkEmail": "j@example.com"},
 		},
 		"size": 1,
@@ -60,8 +60,8 @@ func TestContactList_Pagination(t *testing.T) {
 	// ZOQLPages asserts the query -> queryMore path/locator contract and that
 	// exactly two pages are fetched.
 	handler := cmdtest.ZOQLPages(t,
-		[]map[string]interface{}{{"Id": "c-1", "FirstName": "Page1", "LastName": "User", "WorkEmail": "p1@example.com"}},
-		[]map[string]interface{}{{"Id": "c-2", "FirstName": "Page2", "LastName": "User", "WorkEmail": "p2@example.com"}},
+		[]map[string]any{{"Id": "c-1", "FirstName": "Page1", "LastName": "User", "WorkEmail": "p1@example.com"}},
+		[]map[string]any{{"Id": "c-2", "FirstName": "Page2", "LastName": "User", "WorkEmail": "p2@example.com"}},
 	)
 
 	stdout, _, err := cmdtest.Run(t, "contact", newCmd, handler, "contact", "list", "--account-id", "acct-123")
@@ -72,8 +72,8 @@ func TestContactList_Pagination(t *testing.T) {
 
 func TestContactList_Pagination_JSON(t *testing.T) {
 	handler := cmdtest.ZOQLPages(t,
-		[]map[string]interface{}{{"Id": "c-1", "FirstName": "A", "LastName": "B", "WorkEmail": "a@b.com"}},
-		[]map[string]interface{}{{"Id": "c-2", "FirstName": "C", "LastName": "D", "WorkEmail": "c@d.com"}},
+		[]map[string]any{{"Id": "c-1", "FirstName": "A", "LastName": "B", "WorkEmail": "a@b.com"}},
+		[]map[string]any{{"Id": "c-2", "FirstName": "C", "LastName": "D", "WorkEmail": "c@d.com"}},
 	)
 
 	stdout, _, err := cmdtest.Run(t, "contact", newCmd, handler, "contact", "list", "--account-id", "acct-123", "--json")
@@ -89,8 +89,8 @@ func TestContactList_Pagination_JSON(t *testing.T) {
 func endlessPages(calls *atomic.Int64, stopAt int64, locator func(n int64) string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		n := calls.Add(1)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"records":      []map[string]interface{}{{"Id": "c-1"}},
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"records":      []map[string]any{{"Id": "c-1"}},
 			"size":         1,
 			"done":         n > stopAt,
 			"queryLocator": locator(n),

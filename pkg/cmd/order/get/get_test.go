@@ -54,7 +54,7 @@ func TestOrderGet_SuccessFalse(t *testing.T) {
 func TestOrderGet_FlatResponseFallsBackToRaw(t *testing.T) {
 	// When a response is NOT nested under "order", the fallback (order = raw) must
 	// render the detail fields from the top level instead of empty.
-	handler := cmdtest.OK(t, "GET", "/v1/orders/O-00000001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/orders/O-00000001", map[string]any{
 		"orderNumber": "O-FLAT-1",
 		"status":      "Completed",
 		"success":     true,
@@ -70,8 +70,8 @@ func TestOrderGet_NonMapOrderKeyFallsBackToRaw(t *testing.T) {
 	// raw["order"] is a non-map value: the type assertion fails (order stays nil),
 	// so the fallback to raw must still render from the top level — and must not
 	// panic on the unexpected shape.
-	handler := cmdtest.OK(t, "GET", "/v1/orders/O-00000001", map[string]interface{}{
-		"order":       []interface{}{"unexpected"}, // not a map
+	handler := cmdtest.OK(t, "GET", "/v1/orders/O-00000001", map[string]any{
+		"order":       []any{"unexpected"}, // not a map
 		"orderNumber": "O-RAW-1",
 		"success":     true,
 	})

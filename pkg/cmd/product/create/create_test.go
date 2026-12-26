@@ -26,7 +26,7 @@ func TestProductCreate_Success(t *testing.T) {
 			assert.JSONEq(t, `{"name":"My Product"}`, string(body))
 		}
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"id":   "prod-001",
 			"name": "My Product",
 		})

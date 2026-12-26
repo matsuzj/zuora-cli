@@ -20,11 +20,11 @@ func TestPlanGet_Success(t *testing.T) {
 		assert.Equal(t, "POST", r.Method)
 		assert.Equal(t, "/commerce/plans/query", r.URL.Path)
 		body, _ := io.ReadAll(r.Body)
-		var reqBody map[string]interface{}
+		var reqBody map[string]any
 		json.Unmarshal(body, &reqBody)
 		assert.Equal(t, "RPK-001", reqBody["product_rate_plan_key"])
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"id":   "plan-001",
 			"name": "Monthly Plan",
 		})

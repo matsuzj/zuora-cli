@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func deleteFields(raw map[string]interface{}) []output.DetailField {
+func deleteFields(raw map[string]any) []output.DetailField {
 	return []output.DetailField{{Key: "ID", Value: GetString(raw, "id")}}
 }
 

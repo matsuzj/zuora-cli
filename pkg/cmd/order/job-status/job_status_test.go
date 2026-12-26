@@ -28,16 +28,16 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdJobStatus(f) }
 // NESTED under `result`, and there is deliberately no root jobId/orderNumber/
 // accountNumber — that absence is what the fields fix depends on, so the
 // fixture must not reintroduce them.
-func completedCreateOrderJob() map[string]interface{} {
-	return map[string]interface{}{
+func completedCreateOrderJob() map[string]any {
+	return map[string]any{
 		"status": "Completed",
 		"errors": nil,
-		"result": map[string]interface{}{
+		"result": map[string]any{
 			"orderNumber":   "O-00014288",
 			"accountNumber": "A00023286",
 			"status":        "Completed",
-			"subscriptions": []interface{}{
-				map[string]interface{}{
+			"subscriptions": []any{
+				map[string]any{
 					"subscriptionNumber": "A-S00005866",
 					"status":             "有効",
 				},
@@ -82,10 +82,10 @@ func TestOrderJobStatus_RendersErrors(t *testing.T) {
 	// A failed JOB still returns a successful READ (root success:true; the
 	// failure is conveyed by status + errors). Using success:false here would
 	// instead trip the client's success-flag gate before rendering.
-	handler := cmdtest.OK(t, "GET", "/v1/async-jobs/job-fail", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/async-jobs/job-fail", map[string]any{
 		"status": "Failed",
-		"errors": []interface{}{
-			map[string]interface{}{"code": "58730020", "message": "Invalid rate plan"},
+		"errors": []any{
+			map[string]any{"code": "58730020", "message": "Invalid rate plan"},
 		},
 		"result":  nil,
 		"success": true,
@@ -114,7 +114,7 @@ func inProgressHandler(t *testing.T, calls *int32) http.HandlerFunc {
 		if n >= 2 {
 			status = "Completed"
 		}
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"success": true, "jobId": "J1", "status": status,
 		})
 	}
@@ -124,7 +124,7 @@ func TestOrderJobStatus_WatchCtrlCInterruptsSleep(t *testing.T) {
 	// Server that never completes, so --watch sits in its 5s default sleep.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"success": true, "jobId": "J1", "status": "InProgress",
 		})
 	}))
@@ -169,7 +169,7 @@ func TestOrderJobStatus_WatchCtrlCInterruptsSleep(t *testing.T) {
 func TestOrderJobStatus_WatchTimeoutGivesUp(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"success": true, "jobId": "J1", "status": "InProgress",
 		})
 	})
@@ -281,8 +281,8 @@ func TestOrderJobStatus_WatchTreatsCanceledAsTerminal(t *testing.T) {
 // escape codes to the terminal via stderr on every poll.
 func TestOrderJobStatus_WatchPollLineSanitized(t *testing.T) {
 	handler := cmdtest.Sequence(
-		cmdtest.OK(t, "", "", map[string]interface{}{"status": "In Progress\x1b[2J\x1b[H", "success": true}),
-		cmdtest.OK(t, "", "", map[string]interface{}{"status": "Completed", "success": true}),
+		cmdtest.OK(t, "", "", map[string]any{"status": "In Progress\x1b[2J\x1b[H", "success": true}),
+		cmdtest.OK(t, "", "", map[string]any{"status": "Completed", "success": true}),
 	)
 
 	_, stderr, err := cmdtest.Run(t, "order", newCmd, handler, "order", "job-status", "J1", "--watch", "--interval", "5ms")
@@ -299,7 +299,7 @@ func TestOrderJobStatus_WatchPollLineSanitized(t *testing.T) {
 func TestOrderJobStatus_TimeoutAliasRemoved(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"success": true, "jobId": "J1", "status": "InProgress",
 		})
 	})

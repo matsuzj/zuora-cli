@@ -13,9 +13,9 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdList(f) }
 
 func TestRampList_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S00000001/ramps", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S00000001/ramps", map[string]any{
 		"success": true,
-		"ramps": []map[string]interface{}{
+		"ramps": []map[string]any{
 			{"rampNumber": "R-00000001", "name": "Test Ramp"},
 		},
 	})

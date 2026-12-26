@@ -9,7 +9,7 @@ import (
 )
 
 func TestGetString(t *testing.T) {
-	m := map[string]interface{}{
+	m := map[string]any{
 		"s":     "hello",
 		"n":     float64(42),
 		"big":   float64(1000000),
@@ -34,7 +34,7 @@ func TestGetString(t *testing.T) {
 }
 
 func TestGetDecimal(t *testing.T) {
-	m := map[string]interface{}{
+	m := map[string]any{
 		"s":     "hello",
 		"amt":   float64(1000000),
 		"cents": float64(12.5),
@@ -57,16 +57,16 @@ func TestGetDecimal(t *testing.T) {
 }
 
 func TestGetMoney(t *testing.T) {
-	m := map[string]interface{}{"bal": 50.0, "neg": -10.5, "str": "n/a"}
+	m := map[string]any{"bal": 50.0, "neg": -10.5, "str": "n/a"}
 	assert.Equal(t, "50.00", GetMoney(m, "bal"), "two decimals preserved")
 	assert.Equal(t, "-10.50", GetMoney(m, "neg"))
 	assert.Equal(t, "n/a", GetMoney(m, "str"), "non-float falls back to %v")
 	assert.Equal(t, "", GetMoney(m, "missing"))
-	assert.Equal(t, "", GetMoney(map[string]interface{}{"bal": nil}, "bal"))
+	assert.Equal(t, "", GetMoney(map[string]any{"bal": nil}, "bal"))
 }
 
 func TestGetBool(t *testing.T) {
-	m := map[string]interface{}{"on": true, "off": false, "str": "true"}
+	m := map[string]any{"on": true, "off": false, "str": "true"}
 	assert.Equal(t, "true", GetBool(m, "on"))
 	assert.Equal(t, "false", GetBool(m, "off"))
 	assert.Equal(t, "", GetBool(m, "str"), "non-bool is empty, not coerced")
@@ -74,7 +74,7 @@ func TestGetBool(t *testing.T) {
 }
 
 func TestGetInt(t *testing.T) {
-	m := map[string]interface{}{"day": 15.0, "frac": 15.9, "str": "15"}
+	m := map[string]any{"day": 15.0, "frac": 15.9, "str": "15"}
 	assert.Equal(t, "15", GetInt(m, "day"))
 	assert.Equal(t, "15", GetInt(m, "frac"), "truncated, not rounded")
 	assert.Equal(t, "", GetInt(m, "str"))

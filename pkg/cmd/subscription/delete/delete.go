@@ -58,7 +58,7 @@ func runDelete(cmd *cobra.Command, f *factory.Factory, key string) error {
 	// commands) — a raw json.Unmarshal would crash on an empty 200/204. (#425)
 	return cmdutil.RenderDeleteResult(f.IOStreams, resp, fmtOpts,
 		fmt.Sprintf("Subscription %s deleted.\n", key),
-		func(raw map[string]interface{}) []output.DetailField {
+		func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}

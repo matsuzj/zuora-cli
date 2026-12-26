@@ -51,7 +51,7 @@ func TestAPI_BodyResolveError(t *testing.T) {
 // path, and pins the surfaced message so the assertion is tied to this path.
 func TestAPI_Paginate_Error(t *testing.T) {
 	handler := cmdtest.Status(t, "GET", "/v1/accounts", http.StatusNotFound,
-		map[string]interface{}{"message": "boom"})
+		map[string]any{"message": "boom"})
 
 	_, _, err := cmdtest.Run(t, "", newAPICmd, handler,
 		"api", "/v1/accounts", "--paginate")
@@ -65,7 +65,7 @@ func TestAPI_Paginate_Error(t *testing.T) {
 // this shape from DoPaginated.
 func TestAPI_Paginate_NonArrayPage(t *testing.T) {
 	handler := cmdtest.OK(t, "GET", "/v1/accounts/acct-1",
-		map[string]interface{}{"id": "acct-1", "name": "Acme"})
+		map[string]any{"id": "acct-1", "name": "Acme"})
 
 	stdout, _, err := cmdtest.Run(t, "", newAPICmd, handler,
 		"api", "/v1/accounts/acct-1", "--paginate")
@@ -74,7 +74,7 @@ func TestAPI_Paginate_NonArrayPage(t *testing.T) {
 	// The page must be aggregated as a single whole element (the object), not
 	// flattened into the top level or dropped: the output is a JSON array of
 	// length 1 whose element is the original object.
-	var agg []map[string]interface{}
+	var agg []map[string]any
 	require.NoError(t, json.Unmarshal([]byte(stdout), &agg))
 	require.Len(t, agg, 1)
 	assert.Equal(t, "acct-1", agg[0]["id"])
@@ -91,9 +91,9 @@ func TestAPI_Write_SuccessFalse_Errors(t *testing.T) {
 			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, m, r.Method)
 				w.WriteHeader(200)
-				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				_ = json.NewEncoder(w).Encode(map[string]any{
 					"success": false,
-					"reasons": []map[string]interface{}{
+					"reasons": []map[string]any{
 						{"code": 50000040, "message": "write rejected"},
 					},
 				})
@@ -114,7 +114,7 @@ func TestAPI_GET_SuccessFalse_PassesThrough(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "GET", r.Method)
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{"success": false, "note": "raw"})
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": false, "note": "raw"})
 	})
 
 	stdout, _, err := cmdtest.Run(t, "", newAPICmd, handler, "api", "/v1/things")
@@ -143,7 +143,7 @@ func TestAPI_JSONFamilyBeatsCSV(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			handler := cmdtest.OK(t, "GET", "/v1/things", map[string]interface{}{"id": "T-1"})
+			handler := cmdtest.OK(t, "GET", "/v1/things", map[string]any{"id": "T-1"})
 			args := append([]string{"api", "/v1/things", "--csv"}, tc.flags...)
 			stdout, _, err := cmdtest.Run(t, "", newAPICmd, handler, args...)
 			require.NoError(t, err)

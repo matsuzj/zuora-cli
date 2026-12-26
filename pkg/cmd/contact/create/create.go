@@ -40,13 +40,13 @@ func runCreate(cmd *cobra.Command, f *factory.Factory, body string) error {
 		Method: "POST",
 		Path:   "/v1/contacts",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Contact ID", Value: cmdutil.GetString(raw, "id")},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if id := cmdutil.GetString(raw, "id"); id != "" {
 				return fmt.Sprintf("Contact %s created.\n", id)
 			}

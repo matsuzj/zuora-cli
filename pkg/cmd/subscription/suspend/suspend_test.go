@@ -17,11 +17,11 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdSuspend(f) }
 func TestSuspend_WithPolicy(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "PUT", r.Method)
-		var body map[string]interface{}
+		var body map[string]any
 		json.NewDecoder(r.Body).Decode(&body)
 		assert.Equal(t, "FixedPeriodsFromToday", body["suspendPolicy"])
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"success": true})
+		json.NewEncoder(w).Encode(map[string]any{"success": true})
 	})
 
 	_, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "suspend", "A-S001", "--policy", "FixedPeriodsFromToday", "--periods", "3", "--periods-type", "Month")

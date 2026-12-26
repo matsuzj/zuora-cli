@@ -15,7 +15,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdCancel(f) }
 
 func TestBillRunCancel_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "PUT", "/v1/bill-runs/br-001/cancel", map[string]interface{}{
+	handler := cmdtest.OK(t, "PUT", "/v1/bill-runs/br-001/cancel", map[string]any{
 		"id":            "br-001",
 		"billRunNumber": "BR-CANCEL-0042",
 		"status":        "Cancelled",
@@ -49,7 +49,7 @@ func TestBillRunCancel_RequiresArg(t *testing.T) {
 // and rejects requests without a Content-Type, which the client sets only
 // when a body is present — the command must send an explicit "{}".
 func TestBillRunCancel_SendsEmptyJSONBody(t *testing.T) {
-	inner := cmdtest.OK(t, "PUT", "/v1/bill-runs/br-001/cancel", map[string]interface{}{
+	inner := cmdtest.OK(t, "PUT", "/v1/bill-runs/br-001/cancel", map[string]any{
 		"id": "br-001", "status": "Cancelled", "success": true,
 	})
 	handler := func(w http.ResponseWriter, r *http.Request) {

@@ -31,11 +31,11 @@ func TestCancel_WithPolicy(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "PUT", r.Method)
 		assert.Contains(t, r.URL.Path, "/cancel")
-		var body map[string]interface{}
+		var body map[string]any
 		json.NewDecoder(r.Body).Decode(&body)
 		assert.Equal(t, "EndOfCurrentTerm", body["cancellationPolicy"])
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"success": true, "subscriptionId": "sub-1"})
+		json.NewEncoder(w).Encode(map[string]any{"success": true, "subscriptionId": "sub-1"})
 	})
 
 	stdout, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "cancel", "A-S001", "--policy", "EndOfCurrentTerm", "--confirm")
@@ -52,7 +52,7 @@ func TestCancel_WithBody(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/subscriptions/A-S001/cancel",
 		JSONBody: `{"cancellationPolicy":"EndOfCurrentTerm"}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	_, _, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "cancel", "A-S001", "--body", `{"cancellationPolicy":"EndOfCurrentTerm"}`, "--confirm")

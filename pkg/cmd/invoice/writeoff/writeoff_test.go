@@ -25,10 +25,10 @@ func TestInvoiceWriteoff_Success(t *testing.T) {
 		// body that wrapped or duplicated fields; the whole JSON must match.
 		assert.JSONEq(t, `{"comment":"bad debt"}`, string(body))
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			// Use Zuora's real credit-memo field name ("number"), matching the
 			// creditmemo get/list commands, so this test actually guards the key.
-			"creditMemo": map[string]interface{}{"id": "cm-001", "number": "CM00001"},
+			"creditMemo": map[string]any{"id": "cm-001", "number": "CM00001"},
 			"success":    true,
 		})
 	})
@@ -51,7 +51,7 @@ func TestInvoiceWriteoff_NoBody(t *testing.T) {
 		body, _ := io.ReadAll(r.Body)
 		assert.Equal(t, "{}", string(body), "no --body must send an empty JSON object, not an empty body")
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{"success": true})
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": true})
 	})
 
 	_, _, err := cmdtest.Run(t, "invoice", newCmd, handler, "invoice", "writeoff", "inv-001", "--confirm")

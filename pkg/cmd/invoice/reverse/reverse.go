@@ -45,7 +45,7 @@ func runReverse(cmd *cobra.Command, f *factory.Factory, invoiceID string) error 
 		// client sets Content-Type only when a body is present, so send an
 		// explicit empty JSON object (live-verified 2026-06-12).
 		Body: strings.NewReader("{}"),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				{Key: "Invoice Number", Value: cmdutil.GetString(raw, "invoiceNumber")},
@@ -53,7 +53,7 @@ func runReverse(cmd *cobra.Command, f *factory.Factory, invoiceID string) error 
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Invoice %s reversed.\n", invoiceID)
 		},
 	})

@@ -13,8 +13,8 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdList(f) }
 
 func TestSubscriptionList_Table(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/accounts/A001", map[string]interface{}{
-		"subscriptions": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/accounts/A001", map[string]any{
+		"subscriptions": []map[string]any{
 			{
 				"id": "sub-1", "subscriptionNumber": "A-S001",
 				"status": "Active", "termType": "TERMED",
@@ -33,8 +33,8 @@ func TestSubscriptionList_Table(t *testing.T) {
 }
 
 func TestSubscriptionList_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"subscriptions": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"subscriptions": []map[string]any{
 			{"id": "sub-1", "subscriptionNumber": "A-S001"},
 		},
 	})

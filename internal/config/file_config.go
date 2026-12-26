@@ -218,7 +218,7 @@ func (fc *fileConfig) Save() error {
 	return nil
 }
 
-func readYAML(path string, v interface{}) error {
+func readYAML(path string, v any) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -232,7 +232,7 @@ func readYAML(path string, v interface{}) error {
 // the new complete file. (The parent directory is not fsync'd, so a power loss
 // immediately after rename may lose the rename itself — acceptable for a token
 // cache, which would just trigger a re-login.)
-func writeYAML(path string, v interface{}) error {
+func writeYAML(path string, v any) error {
 	data, err := yaml.Marshal(v)
 	if err != nil {
 		return err

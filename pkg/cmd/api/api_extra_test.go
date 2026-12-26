@@ -16,11 +16,11 @@ func newCmdAPI(f *factory.Factory) *cobra.Command { return NewCmdAPI(f) }
 // their `data` arrays flattened into a single aggregated JSON array.
 func TestAPI_Paginate(t *testing.T) {
 	handler := cmdtest.Sequence(
-		cmdtest.OK(t, "", "", map[string]interface{}{
+		cmdtest.OK(t, "", "", map[string]any{
 			"data":     []map[string]string{{"id": "acct-1"}},
 			"nextPage": "/v1/accounts?page=2",
 		}),
-		cmdtest.OK(t, "", "", map[string]interface{}{
+		cmdtest.OK(t, "", "", map[string]any{
 			"data": []map[string]string{{"id": "acct-2"}},
 		}),
 	)
@@ -49,7 +49,7 @@ func TestAPI_InvalidHeader(t *testing.T) {
 
 // TestAPI_Template covers the --template output branch.
 func TestAPI_Template(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{"id": "acct-9", "name": "Acme"})
+	handler := cmdtest.OK(t, "", "", map[string]any{"id": "acct-9", "name": "Acme"})
 
 	stdout, _, err := cmdtest.Run(t, "", newCmdAPI, handler, "api", "/v1/accounts/acct-9", "--template", "{{.name}}")
 	require.NoError(t, err)

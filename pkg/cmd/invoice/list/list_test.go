@@ -13,8 +13,8 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdList(f) }
 
 func TestInvoiceList_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/transactions/invoices/accounts/A00000001", map[string]interface{}{
-		"invoices": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/transactions/invoices/accounts/A00000001", map[string]any{
+		"invoices": []map[string]any{
 			{
 				"id":            "inv-001",
 				"invoiceNumber": "INV00001",
@@ -41,8 +41,8 @@ func TestInvoiceList_Success(t *testing.T) {
 }
 
 func TestInvoiceList_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"invoices": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"invoices": []map[string]any{
 			{
 				"id":            "inv-001",
 				"invoiceNumber": "INV00001",

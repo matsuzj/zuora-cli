@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdDeleteAsync(f) }
 
 func TestOrderDeleteAsync_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "DELETE", "/v1/async/orders/O-00000001", map[string]interface{}{
+	handler := cmdtest.OK(t, "DELETE", "/v1/async/orders/O-00000001", map[string]any{
 		"success": true,
 		"jobId":   "job-12345",
 	})

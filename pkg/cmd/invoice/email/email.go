@@ -48,12 +48,12 @@ func runEmail(cmd *cobra.Command, opts *emailOptions, invoiceID string) error {
 		Method: "POST",
 		Path:   fmt.Sprintf("/v1/invoices/%s/emails", url.PathEscape(invoiceID)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Invoice %s email sent.\n", invoiceID)
 		},
 	})

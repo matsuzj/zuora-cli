@@ -26,7 +26,7 @@ func TestSignup_Success(t *testing.T) {
 		// not merely contain one key.
 		assert.JSONEq(t, `{"accountInfo":{},"subscriptionInfo":{}}`, string(body))
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success":            true,
 			"accountId":          "a-new",
 			"accountNumber":      "A00099",

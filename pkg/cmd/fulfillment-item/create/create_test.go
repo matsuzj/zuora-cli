@@ -20,16 +20,16 @@ func TestFulfillmentItemCreate_Success(t *testing.T) {
 		assert.Equal(t, "/v1/fulfillment-items", r.URL.Path)
 		assert.Equal(t, "application/json", r.Header.Get("Content-Type"))
 
-		var payload map[string]interface{}
+		var payload map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&payload))
 		assert.Equal(t, "F-001", payload["fulfillmentKey"])
 
 		w.WriteHeader(200)
 		// Real shape: bulk endpoint returns created ids under a "fulfillmentItems"
 		// array, not a flat top-level "id".
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"fulfillmentItems": []map[string]interface{}{
+			"fulfillmentItems": []map[string]any{
 				{"id": "fi-00000001"},
 			},
 		})
@@ -61,9 +61,9 @@ func TestFulfillmentItemCreate_SuccessFalse(t *testing.T) {
 func TestFulfillmentItemCreate_EmptyArraySuppressesSuccessMsg(t *testing.T) {
 	// Bulk endpoint returned no items: firstItemID is empty, so the "created."
 	// confirmation must be suppressed (no false success).
-	handler := cmdtest.OK(t, "POST", "/v1/fulfillment-items", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/v1/fulfillment-items", map[string]any{
 		"success":          true,
-		"fulfillmentItems": []map[string]interface{}{},
+		"fulfillmentItems": []map[string]any{},
 	})
 
 	_, stderr, err := cmdtest.Run(t, "fulfillment-item", newCmd, handler, "fulfillment-item", "create", "--body", `{"fulfillmentKey":"F-001"}`)
@@ -73,9 +73,9 @@ func TestFulfillmentItemCreate_EmptyArraySuppressesSuccessMsg(t *testing.T) {
 
 func TestFulfillmentItemCreate_MultipleItemsRendersFirst(t *testing.T) {
 	// Bulk array with >1 item: only the FIRST id is rendered (firstItemID).
-	handler := cmdtest.OK(t, "POST", "/v1/fulfillment-items", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/v1/fulfillment-items", map[string]any{
 		"success": true,
-		"fulfillmentItems": []map[string]interface{}{
+		"fulfillmentItems": []map[string]any{
 			{"id": "fi-001"}, {"id": "fi-002"},
 		},
 	})

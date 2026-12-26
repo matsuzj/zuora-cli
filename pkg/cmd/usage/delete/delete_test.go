@@ -33,7 +33,7 @@ func TestUsageDelete_RequiresArg(t *testing.T) {
 }
 
 func TestUsageDelete_BodyResponse(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{"Id": "u-1", "Success": true})
+	handler := cmdtest.OK(t, "", "", map[string]any{"Id": "u-1", "Success": true})
 
 	stdout, stderr, err := cmdtest.Run(t, "usage", newCmd, handler, "usage", "delete", "u-1", "--confirm")
 	require.NoError(t, err)

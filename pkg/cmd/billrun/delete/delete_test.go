@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdDelete(f) }
 
 func TestBillRunDelete_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "DELETE", "/v1/bill-runs/br-001", map[string]interface{}{"success": true})
+	handler := cmdtest.OK(t, "DELETE", "/v1/bill-runs/br-001", map[string]any{"success": true})
 
 	stdout, _, err := cmdtest.Run(t, "billrun", newCmd, handler, "billrun", "delete", "br-001", "--confirm")
 	require.NoError(t, err)

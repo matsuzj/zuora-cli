@@ -50,14 +50,14 @@ func runUpdate(cmd *cobra.Command, opts *updateOptions, orderNumber string) erro
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/orders/%s", url.PathEscape(orderNumber)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Order Number", Value: cmdutil.GetString(raw, "orderNumber")},
 				{Key: "Status", Value: cmdutil.GetString(raw, "status")},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Order %s updated.\n", orderNumber)
 		},
 	})

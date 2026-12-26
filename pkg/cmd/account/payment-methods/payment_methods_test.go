@@ -13,11 +13,11 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdPaymentMethods(f) }
 
 func TestPaymentMethods_Table(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/payment-methods", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/payment-methods", map[string]any{
 		"success": true,
 		// Zuora groups payment methods under a type-named key (e.g. "creditcard");
 		// the card object's masked PAN is "cardNumber" (live-verified). (#421)
-		"creditcard": []map[string]interface{}{
+		"creditcard": []map[string]any{
 			{"id": "pm-1", "type": "CreditCard", "cardNumber": "************1234", "isDefault": true, "status": "Active"},
 			{"id": "pm-2", "type": "ACH", "accountNumber": "****5678", "isDefault": false, "status": "Active"},
 		},

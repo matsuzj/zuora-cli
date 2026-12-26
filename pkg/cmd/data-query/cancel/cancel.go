@@ -44,7 +44,7 @@ func runCancel(cmd *cobra.Command, f *factory.Factory, jobID string) error {
 	}
 	return cmdutil.RenderDeleteResult(f.IOStreams, resp, output.FromCmd(cmd),
 		fmt.Sprintf("Data Query job %s cancelled.\n", jobID),
-		func(raw map[string]interface{}) []output.DetailField {
+		func(raw map[string]any) []output.DetailField {
 			return dqutil.DetailFields(dqutil.UnwrapData(raw))
 		})
 }

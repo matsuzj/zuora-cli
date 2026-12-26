@@ -14,7 +14,7 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestBillRunGet_Success(t *testing.T) {
 	// billCycleDay: numeric per current GetDecimal read — shape unverified live, see #486.
-	handler := cmdtest.OK(t, "GET", "/v1/bill-runs/br-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/bill-runs/br-001", map[string]any{
 		"id":                     "br-001",
 		"billRunNumber":          "BR-00000001",
 		"name":                   "Fixture bill run #482",

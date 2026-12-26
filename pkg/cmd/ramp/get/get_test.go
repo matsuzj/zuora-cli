@@ -13,9 +13,9 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestRampGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/ramps/R-00000001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/ramps/R-00000001", map[string]any{
 		"success": true,
-		"ramp": map[string]interface{}{
+		"ramp": map[string]any{
 			// Real shape: the ramp is nested under a "ramp" object and its number
 			// field is "number" (not "rampNumber").
 			"number":             "R-00000001",

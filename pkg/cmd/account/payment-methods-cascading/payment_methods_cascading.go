@@ -31,7 +31,7 @@ func runCascading(cmd *cobra.Command, f *factory.Factory, key string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/accounts/%s/payment-methods/cascading", url.PathEscape(key)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Real shape per the official API reference (doc-verified 2026-07-05,
 			// #416): {consent: bool, priorities: [{paymentMethodId, order}],
 			// success} — every previously read flat key (paymentMethodId at top
@@ -41,9 +41,9 @@ func runCascading(cmd *cobra.Command, f *factory.Factory, key string) error {
 			fields := []output.DetailField{
 				{Key: "Consent", Value: cmdutil.GetString(raw, "consent")},
 			}
-			if priorities, ok := raw["priorities"].([]interface{}); ok {
+			if priorities, ok := raw["priorities"].([]any); ok {
 				for i, p := range priorities {
-					entry, _ := p.(map[string]interface{})
+					entry, _ := p.(map[string]any)
 					label := fmt.Sprintf("Priority %s", cmdutil.GetString(entry, "order"))
 					if cmdutil.GetString(entry, "order") == "" {
 						label = fmt.Sprintf("Priority #%d", i+1)

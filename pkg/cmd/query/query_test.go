@@ -31,8 +31,8 @@ func TestQuery_Success(t *testing.T) {
 		assert.Equal(t, "SELECT Id, Name FROM Account", body["queryString"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"records": []map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
+			"records": []map[string]any{
 				{"Id": "001", "Name": "Acme"},
 				{"Id": "002", "Name": "Beta"},
 			},
@@ -52,8 +52,8 @@ func TestQuery_Pagination(t *testing.T) {
 	// ZOQLPages asserts the POST query -> queryMore path/locator contract and
 	// that exactly two pages are fetched.
 	handler := cmdtest.ZOQLPages(t,
-		[]map[string]interface{}{{"Id": "001"}},
-		[]map[string]interface{}{{"Id": "002"}},
+		[]map[string]any{{"Id": "001"}},
+		[]map[string]any{{"Id": "002"}},
 	)
 
 	stdout, _, err := cmdtest.Run(t, "", newCmd, handler, "query", "SELECT Id FROM Account", "--json")
@@ -64,8 +64,8 @@ func TestQuery_Pagination(t *testing.T) {
 }
 
 func TestQuery_Limit(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"records": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"records": []map[string]any{
 			{"Id": "001"},
 			{"Id": "002"},
 			{"Id": "003"},
@@ -79,8 +79,8 @@ func TestQuery_Limit(t *testing.T) {
 	require.NoError(t, err)
 	// Should have only 2 records
 	var result struct {
-		Records []map[string]interface{} `json:"records"`
-		Size    int                      `json:"size"`
+		Records []map[string]any `json:"records"`
+		Size    int              `json:"size"`
 	}
 	json.Unmarshal([]byte(stdout), &result)
 	assert.Equal(t, 2, result.Size)
@@ -99,8 +99,8 @@ func TestQuery_NegativeLimitRejected(t *testing.T) {
 func endlessPages(calls *atomic.Int64, stopAt int64, locator func(n int64) string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		n := calls.Add(1)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"records":      []map[string]interface{}{{"Id": "001"}},
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"records":      []map[string]any{{"Id": "001"}},
 			"size":         1,
 			"done":         n > stopAt,
 			"queryLocator": locator(n),
@@ -160,8 +160,8 @@ func TestQuery_RepeatedLocatorKeepsExistingOutput(t *testing.T) {
 }
 
 func TestQuery_CSV(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"records": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"records": []map[string]any{
 			{"Id": "001", "Name": "Acme"},
 		},
 		"size": 1,
@@ -181,8 +181,8 @@ func TestQuery_CSV(t *testing.T) {
 // rendered BEFORE the --csv branch, so when combined with the inherited global
 // --csv, the JSON family wins and --csv is ignored (F-15).
 func TestQuery_JSONBeatsCSV(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"records": []map[string]interface{}{{"Id": "001", "Name": "Acme"}},
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"records": []map[string]any{{"Id": "001", "Name": "Acme"}},
 		"size":    1, "done": true,
 	})
 
@@ -195,8 +195,8 @@ func TestQuery_JSONBeatsCSV(t *testing.T) {
 }
 
 func TestQuery_JQBeatsCSV(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"records": []map[string]interface{}{{"Id": "001", "Name": "Acme"}},
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"records": []map[string]any{{"Id": "001", "Name": "Acme"}},
 		"size":    1, "done": true,
 	})
 
@@ -228,8 +228,8 @@ func TestQuery_ExportWritesFileAtomically(t *testing.T) {
 	// --export writes the result to a temp file in the target's directory and
 	// renames it on success. Verify the file lands with the data and that no
 	// .zr-export-* temp file is left behind (the deferred rename/cleanup ran). (#436)
-	handler := cmdtest.OK(t, "POST", "/v1/action/query", map[string]interface{}{
-		"records": []map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/v1/action/query", map[string]any{
+		"records": []map[string]any{
 			{"Id": "001", "Name": "Acme"},
 			{"Id": "002", "Name": "Beta"},
 		},
@@ -256,9 +256,9 @@ func TestQuery_ExportWritesFileAtomically(t *testing.T) {
 func TestQuery_ExportFormatsNestedObjectCells(t *testing.T) {
 	// formatCell JSON-encodes non-scalar (map/slice) ZOQL record values. Drive
 	// that path through --export and assert the cells are the JSON encodings. (#436)
-	handler := cmdtest.OK(t, "POST", "/v1/action/query", map[string]interface{}{
-		"records": []map[string]interface{}{
-			{"Id": "001", "BillTo": map[string]interface{}{"city": "NYC"}, "Tags": []interface{}{"a", "b"}},
+	handler := cmdtest.OK(t, "POST", "/v1/action/query", map[string]any{
+		"records": []map[string]any{
+			{"Id": "001", "BillTo": map[string]any{"city": "NYC"}, "Tags": []any{"a", "b"}},
 		},
 		"size": 1, "done": true,
 	})

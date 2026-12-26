@@ -42,14 +42,14 @@ func runList(cmd *cobra.Command, f *factory.Factory) error {
 	// into one detail row per environment for --template/--csv.
 	fmtOpts := output.FromCmd(cmd)
 	if fmtOpts.JSON || fmtOpts.JQ != "" || fmtOpts.Template != "" || fmtOpts.CSV {
-		envData := make(map[string]interface{}, len(names))
+		envData := make(map[string]any, len(names))
 		fields := []output.DetailField{
 			{Key: "active_environment", Value: active},
 			{Key: "zuora_version", Value: cfg.ZuoraVersion()},
 			{Key: "default_output", Value: cfg.DefaultOutput()},
 		}
 		for _, name := range names {
-			envData[name] = map[string]interface{}{
+			envData[name] = map[string]any{
 				"baseUrl": envs[name].BaseURL,
 				"active":  name == active,
 			}
@@ -59,7 +59,7 @@ func runList(cmd *cobra.Command, f *factory.Factory) error {
 			}
 			fields = append(fields, output.DetailField{Key: "environment." + name, Value: value})
 		}
-		data := map[string]interface{}{
+		data := map[string]any{
 			"active_environment": active,
 			"zuora_version":      cfg.ZuoraVersion(),
 			"default_output":     cfg.DefaultOutput(),

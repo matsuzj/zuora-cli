@@ -19,7 +19,7 @@ func TestPaymentRefund_Success(t *testing.T) {
 		Method:   "POST",
 		Path:     "/v1/payments/pay-001/refunds",
 		JSONBody: `{"amount":50,"type":"External"}`,
-		Respond: map[string]interface{}{
+		Respond: map[string]any{
 			"id":      "ref-001",
 			"number":  "R-00001",
 			"amount":  50.00,

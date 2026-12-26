@@ -34,13 +34,13 @@ type Action struct {
 	// Fields converts the decoded top-level JSON object into the rows
 	// RenderDetail shows. Nested responses unwrap inside this closure —
 	// RunDetail does not unwrap.
-	Fields func(raw map[string]interface{}) []output.DetailField
+	Fields func(raw map[string]any) []output.DetailField
 
 	// SuccessMsg, when non-nil, runs after a successful render; a non-empty
 	// return (with trailing newline) is written to ErrOut, "" suppresses the
 	// message (the payment/create pattern: suppress when the id is absent).
 	// It receives the same raw map as Fields for value interpolation.
-	SuccessMsg func(raw map[string]interface{}) string
+	SuccessMsg func(raw map[string]any) string
 }
 
 // RunDetail executes a detail-view command: one HTTP request, one JSON decode,
@@ -74,12 +74,12 @@ func RunDetail(cmd *cobra.Command, f *factory.Factory, act Action) error {
 	// on RenderDeleteResult, not RunDetail.
 	if len(bytes.TrimSpace(resp.Body)) == 0 {
 		if act.SuccessMsg != nil {
-			return output.RenderSuccess(f.IOStreams, fmtOpts, act.SuccessMsg(map[string]interface{}{}))
+			return output.RenderSuccess(f.IOStreams, fmtOpts, act.SuccessMsg(map[string]any{}))
 		}
 		return fmt.Errorf("empty response body (HTTP %d): this command should render via RenderDeleteResult or provide a SuccessMsg", resp.StatusCode)
 	}
 
-	var raw map[string]interface{}
+	var raw map[string]any
 	if err := json.Unmarshal(resp.Body, &raw); err != nil {
 		// Verbatim error wrap — existing command tests assert this string.
 		return fmt.Errorf("parsing response: %w", err)

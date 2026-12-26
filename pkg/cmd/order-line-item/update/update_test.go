@@ -21,12 +21,12 @@ func TestOrderLineItemUpdate_Success(t *testing.T) {
 		assert.Equal(t, "/v1/order-line-items/OLI-001", r.URL.Path)
 
 		raw, _ := io.ReadAll(r.Body)
-		var got map[string]interface{}
+		var got map[string]any
 		require.NoError(t, json.Unmarshal(raw, &got))
 		assert.Equal(t, "Updated description", got["description"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 			"id":      "OLI-001",
 		})

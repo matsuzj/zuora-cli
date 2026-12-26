@@ -13,10 +13,10 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdMetrics(f) }
 
 func TestRampMetrics_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/ramps/R-00000001/ramp-metrics", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/ramps/R-00000001/ramp-metrics", map[string]any{
 		"success":    true,
 		"rampNumber": "R-00000001",
-		"rampMetrics": []map[string]interface{}{
+		"rampMetrics": []map[string]any{
 			{
 				"name": "Total Contract Value",
 				"tcb":  12000,
@@ -32,9 +32,9 @@ func TestRampMetrics_Success(t *testing.T) {
 
 // TestRampMetrics_ByOrder folds in the old `metrics-by-order` via --order.
 func TestRampMetrics_ByOrder(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/orders/O-00000001/ramp-metrics", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/orders/O-00000001/ramp-metrics", map[string]any{
 		"success":     true,
-		"rampMetrics": []map[string]interface{}{{"name": "Order Fixture Metric", "tcb": 4321.5}},
+		"rampMetrics": []map[string]any{{"name": "Order Fixture Metric", "tcb": 4321.5}},
 	})
 	stdout, _, err := cmdtest.Run(t, "ramp", newCmd, handler, "ramp", "metrics", "--order", "O-00000001")
 	require.NoError(t, err)
@@ -47,9 +47,9 @@ func TestRampMetrics_ByOrder(t *testing.T) {
 
 // TestRampMetrics_BySubscription folds in the old `metrics-by-subscription`.
 func TestRampMetrics_BySubscription(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S00000001/ramp-metrics", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S00000001/ramp-metrics", map[string]any{
 		"success":     true,
-		"rampMetrics": []map[string]interface{}{{"name": "Subscription Fixture Metric", "tcb": 8765.25}},
+		"rampMetrics": []map[string]any{{"name": "Subscription Fixture Metric", "tcb": 8765.25}},
 	})
 	stdout, _, err := cmdtest.Run(t, "ramp", newCmd, handler, "ramp", "metrics", "--subscription", "A-S00000001")
 	require.NoError(t, err)

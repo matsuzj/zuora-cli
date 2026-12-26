@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdScrub(f) }
 
 func TestContactScrub_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "PUT", "/v1/contacts/c-123/scrub", map[string]interface{}{
+	handler := cmdtest.OK(t, "PUT", "/v1/contacts/c-123/scrub", map[string]any{
 		"success": true,
 	})
 

@@ -31,12 +31,12 @@ func runGet(cmd *cobra.Command, f *factory.Factory, itemID string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/order-line-items/%s", url.PathEscape(itemID)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// GET /v1/order-line-items/{id} nests the item under
 			// "orderLineItem" (same wrapper class as fulfillment/ramp get,
 			// fixed in #56); fall back to the top level so an unwrapped
 			// response still renders.
-			oli, _ := raw["orderLineItem"].(map[string]interface{})
+			oli, _ := raw["orderLineItem"].(map[string]any)
 			if oli == nil {
 				oli = raw
 			}

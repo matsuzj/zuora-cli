@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestPaymentGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/payments/pay-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/payments/pay-001", map[string]any{
 		"id":            "pay-001",
 		"number":        "P-00000001", // real field is "number" (live-verified); "paymentNumber" never existed
 		"effectiveDate": "2026-01-15",
@@ -35,7 +35,7 @@ func TestPaymentGet_Success(t *testing.T) {
 }
 
 func TestPaymentGet_LargeAmountNotScientific(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
 		"id":     "pay-002",
 		"amount": 1234567.89,
 		"status": "Processed",
@@ -48,7 +48,7 @@ func TestPaymentGet_LargeAmountNotScientific(t *testing.T) {
 }
 
 func TestPaymentGet_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
 		"id":            "pay-001",
 		"paymentNumber": "P-00000001",
 		"success":       true,

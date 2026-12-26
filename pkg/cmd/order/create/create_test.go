@@ -17,7 +17,7 @@ func TestOrderCreate_Success(t *testing.T) {
 		Method:   "POST",
 		Path:     "/v1/orders",
 		JSONBody: `{"existingAccountNumber":"A001"}`,
-		Respond: map[string]interface{}{
+		Respond: map[string]any{
 			"success":       true,
 			"orderNumber":   "O-00000001",
 			"accountNumber": "ACCT-CREATE-7777777",

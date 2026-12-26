@@ -17,7 +17,7 @@ func TestDoPaginated_TruncationReturnsErrorAndPartialData(t *testing.T) {
 	// Server always advertises a next page, forcing the maxPages cap.
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"data":     []map[string]string{{"id": "x"}},
 			"nextPage": "/v1/test?page=next",
 		})
@@ -48,7 +48,7 @@ func TestDoPaginated_TwoPages(t *testing.T) {
 	page := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		page++
-		resp := map[string]interface{}{
+		resp := map[string]any{
 			"data": []map[string]string{{"id": fmt.Sprintf("p%d", page)}},
 		}
 		if page < 2 {
@@ -138,7 +138,7 @@ func TestDoPaginated_ResendsBodyEachPage(t *testing.T) {
 		b, _ := io.ReadAll(r.Body)
 		gotBodies = append(gotBodies, string(b))
 		page++
-		resp := map[string]interface{}{
+		resp := map[string]any{
 			"data": []map[string]string{{"id": fmt.Sprintf("p%d", page)}},
 		}
 		if page < 2 {

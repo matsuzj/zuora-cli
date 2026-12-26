@@ -47,12 +47,12 @@ func runSetCascading(cmd *cobra.Command, opts *setCascadingOptions, key string) 
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/accounts/%s/payment-methods/cascading", url.PathEscape(key)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Cascading payment methods updated for account %s.\n", key)
 		},
 	})

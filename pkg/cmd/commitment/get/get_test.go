@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestCommitmentGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/commitments/CMT-00000001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/commitments/CMT-00000001", map[string]any{
 		"success": true,
 		"id":      "8aca-commit-id",
 		// Real shape: the key is "commitmentNumber"/"id" (no "commitmentKey" field).

@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdPaymentMethodsDefault(f) }
 
 func TestPaymentMethodsDefault_Detail(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/payment-methods/default", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/payment-methods/default", map[string]any{
 		"id": "pm-1", "type": "CreditCard", "cardNumber": "****1234",
 		"expirationMonth": "12", "expirationYear": "2027", "status": "Active",
 		"success": true,

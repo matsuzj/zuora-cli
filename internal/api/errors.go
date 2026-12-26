@@ -26,8 +26,9 @@ type APIError struct {
 	// the SafeToRetry hint so the user can quote it to Zuora support without
 	// having to re-run under -v. Empty when the request carried no key.
 	IdemKey string
-	// Err is the underlying transport error, when this APIError wraps one
-	// (StatusCode 0). Response-derived errors leave it nil.
+	// Err is the underlying transport error, when this APIError wraps one: the
+	// request got no response (StatusCode 0), or reading an error response's
+	// body failed. Fully read responses leave it nil.
 	Err error
 }
 
@@ -41,6 +42,9 @@ func (e *APIError) Error() string {
 	header := fmt.Sprintf("Zuora API error (HTTP %d)", e.StatusCode)
 	if e.StatusCode >= 200 && e.StatusCode < 300 {
 		header = fmt.Sprintf("Zuora API request failed (HTTP %d, success=false)", e.StatusCode)
+	} else if e.StatusCode == 0 {
+		// No HTTP response arrived, so there is no status to show.
+		header = "Zuora API transport error"
 	}
 
 	var msg string

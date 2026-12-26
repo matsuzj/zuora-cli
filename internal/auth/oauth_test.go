@@ -289,6 +289,22 @@ func TestRefresh_EmptyAccessToken_ErrorsAndDoesNotCache(t *testing.T) {
 	}
 }
 
+func TestRefresh_TrailingSlashBaseURL(t *testing.T) {
+	var gotPath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		w.Write([]byte(`{"access_token":"tok","token_type":"bearer","expires_in":3600}`))
+	}))
+	defer srv.Close()
+
+	for _, suffix := range []string{"/", "//"} {
+		tok, err := newTokenSource(t, srv.URL+suffix).refresh(context.Background(), "sandbox")
+		require.NoError(t, err)
+		assert.Equal(t, "tok", tok)
+		assert.Equal(t, "/oauth/token", gotPath, "base URL suffix %q must not double the slash", suffix)
+	}
+}
+
 func TestRefresh_NonJSON200_Errors(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(200)

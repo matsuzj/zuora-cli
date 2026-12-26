@@ -148,21 +148,65 @@ func TestRetry_429_Exhausted(t *testing.T) {
 	var calls int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		atomic.AddInt32(&calls, 1)
-		w.Header().Set("Retry-After", "0")
+		w.Header().Set("Retry-After", "2")
 		w.WriteHeader(http.StatusTooManyRequests)
 		w.Write([]byte(`{"message":"rate limited"}`))
 	}))
 	defer srv.Close()
 
-	c := newNoSleepClient(WithBaseURL(srv.URL), WithHTTPClient(srv.Client()))
+	var slept []time.Duration
+	c := NewClient(WithBaseURL(srv.URL), WithHTTPClient(srv.Client()),
+		WithSleep(func(ctx context.Context, d time.Duration) error {
+			slept = append(slept, d)
+			return ctx.Err()
+		}))
 	_, err := c.Get("/v1/test")
 	require.Error(t, err)
 	assert.Equal(t, int32(maxRetries+1), atomic.LoadInt32(&calls),
 		"all attempts must be made before giving up")
+	assert.Len(t, slept, maxRetries, "the final 429 has no retry left, so it must not wait")
+	for _, d := range slept {
+		assert.Equal(t, 2*time.Second, d, "every wait must honor Retry-After")
+	}
 	var apiErr *APIError
 	require.ErrorAs(t, err, &apiErr,
 		"exhausted 429 retries must surface as *APIError, not nil or a generic error")
 	assert.Equal(t, http.StatusTooManyRequests, apiErr.StatusCode)
+}
+
+// TestRetry_TruncatedErrorBody pins that a response body cut off mid-read is
+// reported (and unwrappable) without losing the HTTP status or the bytes that
+// did arrive, and without changing which methods are retried.
+func TestRetry_TruncatedErrorBody(t *testing.T) {
+	for _, tc := range []struct {
+		method    string
+		wantCalls int32
+	}{
+		{http.MethodGet, maxRetries + 1},
+		{http.MethodPost, 1},
+	} {
+		t.Run(tc.method, func(t *testing.T) {
+			var calls int32
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				atomic.AddInt32(&calls, 1)
+				w.Header().Set("Content-Length", "1000") // more than is written
+				w.WriteHeader(http.StatusServiceUnavailable)
+				w.Write([]byte("upstream un"))
+			}))
+			defer srv.Close()
+
+			c := newNoSleepClient(WithBaseURL(srv.URL), WithHTTPClient(srv.Client()))
+			_, err := c.Do(tc.method, "/v1/test")
+			require.Error(t, err)
+			assert.ErrorIs(t, err, io.ErrUnexpectedEOF, "the read failure must not be swallowed")
+			assert.Contains(t, err.Error(), io.ErrUnexpectedEOF.Error())
+			assert.Contains(t, err.Error(), "upstream un", "the partial body is still diagnostic")
+			var apiErr *APIError
+			require.ErrorAs(t, err, &apiErr)
+			assert.Equal(t, http.StatusServiceUnavailable, apiErr.StatusCode)
+			assert.Equal(t, tc.wantCalls, atomic.LoadInt32(&calls))
+		})
+	}
 }
 
 // TestRetry_POST_5xx_PopulatesIdemKey pins that a non-retried POST 5xx surfaces

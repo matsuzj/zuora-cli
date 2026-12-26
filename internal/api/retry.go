@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"math/rand/v2"
@@ -85,22 +86,10 @@ func isRetriableSuccessEnvelope(err error, method string) bool {
 	return isTransientBodyCode(apiErr.Code)
 }
 
-func (c *Client) doWithRetry(req *http.Request, budget *int) (*http.Response, error) {
+// doWithRetry sends req, replaying reqBody (nil for a bodyless request) on
+// every attempt.
+func (c *Client) doWithRetry(req *http.Request, reqBody []byte, budget *int) (*http.Response, error) {
 	ctx := req.Context()
-
-	// Save body for replay on retry (POST/PUT/PATCH)
-	var bodyBytes []byte
-	if req.Body != nil {
-		var err error
-		bodyBytes, err = io.ReadAll(req.Body)
-		if err != nil {
-			return nil, err
-		}
-		req.Body = io.NopCloser(bytes.NewReader(bodyBytes))
-		// Level-2 verbose: the body is already buffered for retry replay, so
-		// logging it here costs no extra read.
-		c.vlogBody(">", req.Header.Get("Content-Type"), bodyBytes)
-	}
 
 	var lastErr error
 	tokenRefreshed := false
@@ -131,10 +120,10 @@ func (c *Client) doWithRetry(req *http.Request, budget *int) (*http.Response, er
 				}
 			}
 			skipBackoff = false
+		}
 
-			if bodyBytes != nil {
-				req.Body = io.NopCloser(bytes.NewReader(bodyBytes))
-			}
+		if reqBody != nil {
+			req.Body = io.NopCloser(bytes.NewReader(reqBody))
 		}
 
 		*budget--
@@ -168,6 +157,10 @@ func (c *Client) doWithRetry(req *http.Request, budget *int) (*http.Response, er
 			// 429 means the request was rate-limited, not processed. Mutations
 			// carry an Idempotency-Key (set in Do) so a replay is safe.
 			lastErr = c.readAPIError(resp)
+			// No attempt left: give up now rather than wait out Retry-After first.
+			if *budget <= 0 {
+				return nil, lastErr
+			}
 			if d, ok := parseRetryAfter(resp.Header.Get("Retry-After")); ok {
 				if d > maxRetryAfter {
 					d = maxRetryAfter
@@ -237,11 +230,18 @@ func (c *Client) doWithRetry(req *http.Request, budget *int) (*http.Response, er
 // The body is also surfaced under level-2 verbose: these retry-layer
 // responses (429/401/5xx) never reach Do()'s normal verbose path, yet their
 // bodies are the main diagnostic payload for rate-limit and server errors.
+// A failed body read keeps the HTTP status and whatever bytes arrived, and is
+// reported in the message and through Unwrap.
 func (c *Client) readAPIError(resp *http.Response) error {
-	body, _ := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	c.vlogBody("<", resp.Header.Get("Content-Type"), body)
-	return parseAPIError(resp.StatusCode, body)
+	apiErr := parseAPIError(resp.StatusCode, body)
+	if err != nil {
+		apiErr.Err = err
+		apiErr.Message = strings.TrimSpace(fmt.Sprintf("%s (reading response body: %v)", apiErr.Message, err))
+	}
+	return apiErr
 }
 
 // parseRetryAfter parses a Retry-After header, which may be either a number of

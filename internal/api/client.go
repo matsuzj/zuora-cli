@@ -1,7 +1,6 @@
 package api
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -358,15 +357,16 @@ func (c *Client) Do(method, path string, opts ...RequestOption) (*Response, erro
 		fmt.Fprintln(c.verboseWriter)
 	}
 
-	// Buffer the request body once so a transient HTTP-200 success=false retry
-	// (below) can resend it: doWithRetry consumes req.Body, so without a fresh
-	// reader per attempt a resend would transmit an EMPTY body for POST/PATCH.
+	// Buffer the request body once so doWithRetry can resend it on every
+	// attempt: each send consumes req.Body, so without a fresh reader per
+	// attempt a resend would transmit an EMPTY body for POST/PATCH.
 	var reqBody []byte
 	if req.Body != nil {
 		reqBody, err = io.ReadAll(req.Body)
 		if err != nil {
 			return nil, fmt.Errorf("buffering request body: %w", err)
 		}
+		c.vlogBody(">", req.Header.Get("Content-Type"), reqBody)
 	}
 
 	// Shared retry budget for this request: doWithRetry (transport/429/401/5xx)
@@ -384,11 +384,8 @@ func (c *Client) Do(method, path string, opts ...RequestOption) (*Response, erro
 				return nil, err
 			}
 		}
-		if reqBody != nil {
-			req.Body = io.NopCloser(bytes.NewReader(reqBody))
-		}
 
-		resp, err := c.doWithRetry(req, &budget)
+		resp, err := c.doWithRetry(req, reqBody, &budget)
 		if err != nil {
 			return nil, err
 		}
@@ -452,7 +449,7 @@ func (c *Client) Delete(path string, opts ...RequestOption) (*Response, error) {
 }
 
 func (c *Client) buildURL(path string, query url.Values) string {
-	if strings.HasPrefix(path, "http://") || strings.HasPrefix(path, "https://") {
+	if lower := strings.ToLower(path); strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") {
 		// Absolute URL (e.g., nextPage) — already contains all query params.
 		// Do not merge request-level query params to avoid duplicates on pagination.
 		return path

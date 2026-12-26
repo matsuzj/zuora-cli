@@ -157,7 +157,7 @@ func (ts *TokenSource) refresh(ctx context.Context, envName string) (string, err
 		}
 	}
 
-	tokenURL := env.BaseURL + "/oauth/token"
+	tokenURL := strings.TrimRight(env.BaseURL, "/") + "/oauth/token"
 	body := url.Values{
 		"grant_type":    {"client_credentials"},
 		"client_id":     {clientID},

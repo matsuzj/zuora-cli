@@ -49,6 +49,33 @@ func TestClient_SameHostAbsoluteURL_Allowed(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode)
 }
 
+// URL schemes are case-insensitive (RFC 3986): a mixed-case absolute URL must
+// be treated as absolute, so it reaches the right path on the same host and
+// stays subject to the host and cleartext guards.
+func TestClient_MixedCaseSchemeIsAbsolute(t *testing.T) {
+	var gotPaths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPaths = append(gotPaths, r.URL.Path)
+		w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+
+	c := NewClient(WithBaseURL(srv.URL), WithHTTPClient(srv.Client()))
+	_, err := c.Get(strings.Replace(srv.URL, "http://", "HTTP://", 1) + "/v1/test")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"/v1/test"}, gotPaths)
+
+	_, err = c.Get("Https://evil.example.com/v1/test")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "refusing to send credentials")
+	assert.Len(t, gotPaths, 1, "the refused request must not be sent anywhere")
+
+	httpsBase := NewClient(WithBaseURL("https://rest.zuora.com"))
+	err = httpsBase.checkHost(httpsBase.buildURL("HTTP://rest.zuora.com/v1/test", nil))
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "cleartext http")
+}
+
 // Relative paths resolve against the base URL and are always allowed.
 func TestClient_RelativePath_Allowed(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

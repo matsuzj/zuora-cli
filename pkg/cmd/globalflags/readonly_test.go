@@ -100,7 +100,8 @@ func TestVerboseLevels(t *testing.T) {
 		{1, "", true, false},
 		{2, "", true, true},
 		{3, "", true, true},
-		{0, "api", true, true}, // ZR_DEBUG=api implies both levels
+		{0, "api", true, true},   // ZR_DEBUG=api implies both levels
+		{0, " api ", true, true}, // surrounding whitespace is trimmed
 		{0, "other", false, false},
 	}
 	for _, c := range cases {

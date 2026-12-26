@@ -3,7 +3,7 @@ package config
 import (
 	"encoding/json"
 	"fmt"
-	"sort"
+	"slices"
 
 	"github.com/matsuzj/zuora-cli/pkg/cmd/factory"
 	"github.com/matsuzj/zuora-cli/pkg/output"
@@ -33,7 +33,7 @@ func runList(cmd *cobra.Command, f *factory.Factory) error {
 	for name := range envs {
 		names = append(names, name)
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 
 	// Machine-format flags (--json/--jq/--template/--csv) must be honored, not
 	// silently ignored (#453). The default keeps the human layout; the

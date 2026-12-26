@@ -27,7 +27,7 @@ func (c *Client) DoPaginated(method, path string, opts ...RequestOption) ([]json
 	}
 
 	currentPath := path
-	for page := 0; page < maxPages; page++ {
+	for page := range maxPages {
 		// Pass opts on every page (headers like Zuora-Entity-Ids are needed per-request).
 		// buildURL handles absolute nextPage URLs without duplicating query params.
 		pageOpts := opts

@@ -125,8 +125,7 @@ func printJQ(ios *iostreams.IOStreams, data []byte, expr string) error {
 			break
 		}
 		if err, ok := v.(error); ok {
-			var haltErr *gojq.HaltError
-			if errors.As(err, &haltErr) {
+			if haltErr, ok := errors.AsType[*gojq.HaltError](err); ok {
 				if haltErr.Value() != nil {
 					return fmt.Errorf("jq halt: %v", haltErr.Value())
 				}

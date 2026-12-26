@@ -4,7 +4,7 @@
 package cmdutil
 
 import (
-	"sort"
+	"slices"
 
 	"github.com/matsuzj/zuora-cli/pkg/cmd/factory"
 	"github.com/spf13/cobra"
@@ -32,7 +32,7 @@ func EnvNamesCompletion(f *factory.Factory) func(*cobra.Command, []string, strin
 		for name := range envs {
 			names = append(names, name)
 		}
-		sort.Strings(names)
+		slices.Sort(names)
 		return names, cobra.ShellCompDirectiveNoFileComp
 	}
 }

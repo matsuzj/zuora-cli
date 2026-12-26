@@ -84,8 +84,7 @@ func (p *pagerWriteCloser) Close() error {
 	err := p.cmd.Wait()
 	// Ignore SIGPIPE exit status when user quits pager early (e.g. pressing 'q' in less)
 	if err != nil {
-		var exitErr *exec.ExitError
-		if errors.As(err, &exitErr) {
+		if _, ok := errors.AsType[*exec.ExitError](err); ok {
 			return nil
 		}
 	}

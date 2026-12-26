@@ -9,8 +9,9 @@ import (
 
 // newCancelledContext returns a context that is already cancelled, plus its
 // cancel func (so callers can defer it without a lint complaint).
-func newCancelledContext() (context.Context, context.CancelFunc) {
-	ctx, cancel := context.WithCancel(context.Background())
+func newCancelledContext(t *testing.T) (context.Context, context.CancelFunc) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	return ctx, cancel
 }

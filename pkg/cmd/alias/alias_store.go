@@ -6,7 +6,8 @@ import (
 	"github.com/matsuzj/zuora-cli/internal/config"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
+	"strings"
 	"sync"
 
 	"gopkg.in/yaml.v3"
@@ -103,8 +104,8 @@ func (s *Store) All() []AliasEntry {
 	for name, cmd := range s.data {
 		entries = append(entries, AliasEntry{Name: name, Command: cmd})
 	}
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].Name < entries[j].Name
+	slices.SortFunc(entries, func(a, b AliasEntry) int {
+		return strings.Compare(a.Name, b.Name)
 	})
 	return entries
 }

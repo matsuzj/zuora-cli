@@ -92,9 +92,10 @@ func TestApply_NegativeTimeoutRejected(t *testing.T) {
 	assert.Contains(t, err.Error(), "--timeout must not be negative (got -1s)")
 }
 
-// On a subcommand that defines its OWN local --timeout (like order job-status),
-// the global `zr --timeout … <cmd>` must still apply: Apply reads the ROOT
-// persistent flag, not the locally-shadowed value in the merged flag set.
+// If a subcommand ever defines its OWN local --timeout (none does today; the
+// local wait deadlines are named --wait-timeout), the global
+// `zr --timeout … <cmd>` must still apply: Apply reads the ROOT persistent
+// flag, not the locally-shadowed value in the merged flag set.
 func TestApply_TimeoutReadsRootDespiteLocalShadow(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		select {

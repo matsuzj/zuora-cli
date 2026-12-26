@@ -58,15 +58,16 @@ cover: test
 # `tool` deps (staticcheck) are NOT scanned. Acceptable: they never ship in the
 # binary and only run on developer/CI machines.
 #
-# PINNED to v1.3.0 (was @latest): govulncheck v1.4.0 bundles x/tools v0.46.0,
-# which PANICS under the Go 1.26 toolchain during call-graph analysis
-# ("ForEachElement called on type containing *types.TypeParam"). v1.3.0 ships
-# x/tools v0.44.0 and runs clean. `go run …@version` uses govulncheck's OWN
-# module graph (x/tools v0.44.0), independent of this repo's x/tools v0.46.0
-# (kept for cmd/deadcode). Revisit the pin once a govulncheck > v1.4.0 fixes the
-# Go 1.26 crash; it is not Renovate-tracked, so the bump is manual.
+# PINNED to v1.11.0 (not @latest): the latest x/vuln release as of 2026-12-27,
+# when it ran clean on this repo under Go 1.27.5 (exit 0, "No vulnerabilities
+# found."). The pin exists because v1.4.0 once PANICKED during call-graph
+# analysis under Go 1.26 ("ForEachElement called on type containing
+# *types.TypeParam"). `go run …@version` uses govulncheck's OWN module graph,
+# independent of the x/tools version in go.mod (kept for cmd/deadcode). Before
+# raising the pin, run the candidate version on the go.mod toolchain; it is not
+# Renovate-tracked, so the bump is manual.
 vuln:
-	go run golang.org/x/vuln/cmd/govulncheck@v1.3.0 ./...
+	go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
 # E2E suites hit a real Zuora tenant — requires `zr auth login` first.
 # Optionally run a subset by suite name (tests/e2e-<name>.sh): make e2e ARGS="local"
@@ -82,7 +83,10 @@ pending-live:
 # Files allowed to write directly to IOStreams.Out, bypassing the pkg/output
 # funnel (#453/#518 gate below). Every entry carries a reason. Tripwire scope:
 # the gate greps the `Fprint*(…IOStreams.Out` spelling only — io.Copy /
-# Out.Write / json.NewEncoder(Out) are not caught.
+# Out.Write / json.NewEncoder(Out) are not caught, nor are writes through a
+# local alias (`out := f.IOStreams.Out`). auth/status.go, config/list.go and
+# alias/list.go use one for the human fallback after output.FromCmd dispatch
+# (the compliant pattern), so they need no entry here.
 #   version/version.go — human fallback AFTER output.FromCmd dispatch (the compliant pattern)
 #   config/get.go      — same compliant pattern: bare-scalar human fallback after FromCmd (#519)
 #   auth/token.go      — prints the raw token to stdout for piping (deliberate exception, #519)

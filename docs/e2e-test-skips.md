@@ -141,7 +141,7 @@ product list-legacy / plan list のスキップが PASS に変わることを確
 ## Running the suites
 
 ```sh
-zr auth login --client-id "$ZUORA_CLIENT_ID" --client-secret "$ZUORA_CLIENT_SECRET"
+zr auth login --client-id "$ZR_CLIENT_ID" --client-secret "$ZR_CLIENT_SECRET"
 task build            # or: make build  (produces ./bin/zr)
 ./tests/run-all.sh    # all suites; exits non-zero if any suite fails
 ./tests/run-all.sh order usage-meter   # only named suites

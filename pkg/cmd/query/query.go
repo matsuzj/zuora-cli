@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 
 	"github.com/matsuzj/zuora-cli/pkg/cmd/factory"
 	"github.com/matsuzj/zuora-cli/pkg/iostreams"
@@ -231,7 +231,7 @@ func extractColumns(records []map[string]interface{}) []string {
 	for k := range seen {
 		cols = append(cols, k)
 	}
-	sort.Strings(cols)
+	slices.Sort(cols)
 	return cols
 }
 

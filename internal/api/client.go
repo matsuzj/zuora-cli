@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -542,10 +543,8 @@ func isReadOnlyAllowed(method, path string) bool {
 		return true
 	case http.MethodPost:
 		p := extractPath(path)
-		for _, allowed := range readOnlyPOSTAllowList {
-			if p == allowed {
-				return true
-			}
+		if slices.Contains(readOnlyPOSTAllowList, p) {
+			return true
 		}
 		for _, re := range readOnlyPOSTPatterns {
 			if re.MatchString(p) {

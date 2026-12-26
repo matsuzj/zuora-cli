@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["schedule:weekly"],
+  "enabledManagers": ["gomod", "github-actions"],
+  "semanticCommits": "enabled",
+  "automerge": false,
+  "postUpdateOptions": ["gomodTidy"],
+  "packageRules": [
+    { "description": "Go modules: chore(deps)", "matchManagers": ["gomod"], "semanticCommitType": "chore", "semanticCommitScope": "deps" },
+    { "description": "go.mod tool dependencies marked // indirect", "matchManagers": ["gomod"], "matchPackageNames": ["golang.org/x/tools", "honnef.co/go/tools"], "enabled": true },
+    { "description": "Go modules: one PR for minor/patch", "matchManagers": ["gomod"], "matchUpdateTypes": ["minor", "patch"], "groupName": "go modules" },
+    { "description": "GitHub Actions: ci(deps), SHA-pinned", "matchManagers": ["github-actions"], "semanticCommitType": "ci", "semanticCommitScope": "deps", "pinDigests": true },
+    { "description": "GitHub Actions: one PR for minor/patch/digest", "matchManagers": ["github-actions"], "matchUpdateTypes": ["minor", "patch", "digest"], "groupName": "github actions" }
+  ]
+}

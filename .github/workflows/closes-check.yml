@@ -21,8 +21,8 @@ permissions:
 jobs:
   closes-check:
     name: PR body contract
-    # Dependabot bodies are machine-generated and exempt from the template.
-    if: github.actor != 'dependabot[bot]'
+    # Renovate bodies are machine-generated and exempt from the template.
+    if: github.actor != 'renovate[bot]'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

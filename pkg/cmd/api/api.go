@@ -39,14 +39,13 @@ func NewCmdAPI(f *factory.Factory) *cobra.Command {
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			opts.Method = strings.ToUpper(opts.Method)
-			// Read --jq and --template from global persistent flags
-			opts.JQ, _ = cmd.Flags().GetString("jq")
-			opts.Template, _ = cmd.Flags().GetString("template")
-			// --csv shapes tabular command output; the raw api body has no fixed
-			// columns, so silently dropping it would mislead. Reject it explicitly.
-			if csv, _ := cmd.Flags().GetBool("csv"); csv {
-				return fmt.Errorf("--csv is not supported for raw api output; use --jq or --template to shape the response")
+			fmtOpts := output.FromCmd(cmd)
+			// The raw api body has no fixed columns, so a bare --csv is rejected
+			// before the request is sent.
+			if err := output.RejectBareCSV(fmtOpts); err != nil {
+				return err
 			}
+			opts.JQ, opts.Template = fmtOpts.JQ, fmtOpts.Template
 			return runAPI(opts, args[0])
 		},
 	}

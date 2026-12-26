@@ -185,6 +185,35 @@ func TestOrderJobStatus_WatchTimeoutGivesUp(t *testing.T) {
 	assert.Contains(t, err.Error(), "InProgress")
 }
 
+// A command run without Execute has a nil cmd.Context(); --wait-timeout and the
+// --watch sleep must both work on it instead of panicking.
+func TestOrderJobStatus_NilContext(t *testing.T) {
+	cases := []struct {
+		name  string
+		flags []string
+	}{
+		{"wait-timeout", []string{"--watch", "--interval", "5ms", "--wait-timeout", "30s"}},
+		{"watch only", []string{"--watch", "--interval", "5ms"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls int32
+			server := httptest.NewServer(inProgressHandler(t, &calls))
+			defer server.Close()
+
+			ios, _, out, _ := iostreams.Test()
+			cmd := NewCmdJobStatus(factory.NewTestFactory(ios, config.NewMockConfig(), server.URL, "test-token"))
+			require.NoError(t, cmd.ParseFlags(tc.flags))
+			require.Nil(t, cmd.Context())
+
+			require.NotPanics(t, func() {
+				require.NoError(t, cmd.RunE(cmd, []string{"J1"}))
+			})
+			assert.Contains(t, out.String(), "Completed")
+		})
+	}
+}
+
 func TestOrderJobStatus_WatchIntervalCompletes(t *testing.T) {
 	var calls int32
 	handler := inProgressHandler(t, &calls)

@@ -162,6 +162,9 @@ func Apply(f *factory.Factory, cmd *cobra.Command) error {
 	if r := cmd.Root(); r != nil {
 		globalTimeout, _ = r.PersistentFlags().GetDuration("timeout")
 	}
+	if globalTimeout < 0 {
+		return fmt.Errorf("--timeout must not be negative (got %s)", globalTimeout)
+	}
 	if globalTimeout > 0 {
 		// cmd.Context() is non-nil under Execute/ExecuteContext, but guard the
 		// nil parent (a command Apply'd directly without Execute) so WithTimeout

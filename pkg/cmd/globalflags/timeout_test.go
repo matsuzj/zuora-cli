@@ -78,6 +78,20 @@ func TestApply_NoTimeoutLeavesRequestUnbounded(t *testing.T) {
 	require.NoError(t, err, "with no --timeout the 30ms request should complete")
 }
 
+// A negative --timeout must be an error, not a silent "no limit".
+func TestApply_NegativeTimeoutRejected(t *testing.T) {
+	ios, _, _, _ := iostreams.Test()
+	f := factory.NewTestFactory(ios, config.NewMockConfig(), "http://127.0.0.1", "tok")
+
+	cmd := &cobra.Command{Use: "x"}
+	globalflags.Register(cmd)
+	require.NoError(t, cmd.ParseFlags([]string{"--timeout=-1s"}))
+
+	err := globalflags.Apply(f, cmd)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "--timeout must not be negative (got -1s)")
+}
+
 // On a subcommand that defines its OWN local --timeout (like order job-status),
 // the global `zr --timeout … <cmd>` must still apply: Apply reads the ROOT
 // persistent flag, not the locally-shadowed value in the merged flag set.

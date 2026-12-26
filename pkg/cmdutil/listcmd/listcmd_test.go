@@ -272,6 +272,32 @@ func TestList_HintPositionalArgsAndNonDefaultInt(t *testing.T) {
 	assert.Contains(t, stderr, "zr demo list --page-size 5 --filter status.EQ:Active --cursor tok-1")
 }
 
+func TestList_HintBoolFlag(t *testing.T) {
+	spec := memoSpec()
+	spec.Flags = append(spec.Flags, listcmd.Flag{Name: "pending", Usage: "Only pending", Bool: true})
+
+	for _, tc := range []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"unset", []string{"demo", "list"}, "  zr demo list --page 2\n"},
+		{"true", []string{"demo", "list", "--pending"}, "  zr demo list --pending --page 2\n"},
+		{"explicit false", []string{"demo", "list", "--pending=false"}, "  zr demo list --page 2\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
+				"memos":    []map[string]interface{}{{"id": "m-1"}},
+				"nextPage": "https://api.example.com/v1/memos?page=2",
+			})
+
+			_, stderr, err := cmdtest.Run(t, "demo", newCmd(spec), handler, tc.args...)
+			require.NoError(t, err)
+			assert.Contains(t, stderr, tc.want)
+		})
+	}
+}
+
 func TestList_HintFallbackWhenPageMissing(t *testing.T) {
 	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
 		"memos":    []map[string]interface{}{{"id": "m-1"}},

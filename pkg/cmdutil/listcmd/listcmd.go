@@ -271,7 +271,7 @@ func run(cmd *cobra.Command, f *factory.Factory, spec Spec, posArgs []string, st
 
 	nextPage, _ := envelope["nextPage"].(string)
 	if nextPage != "" && !fmtOpts.JSON && fmtOpts.JQ == "" && fmtOpts.Template == "" {
-		printHint(cmd, spec, posArgs, strVals, intVals, arrVals, nextPage, f)
+		printHint(cmd, spec, posArgs, strVals, intVals, arrVals, boolVals, nextPage, f)
 	}
 
 	return nil
@@ -305,7 +305,7 @@ func cell(item map[string]interface{}, col ColumnSpec) string {
 // non-default flag value, and the next-page value carried by the declared
 // flag. When the Spec declares no NextPage (or the value cannot be
 // extracted), it falls back to the generic message.
-func printHint(cmd *cobra.Command, spec Spec, posArgs []string, strVals map[string]*string, intVals map[string]*int, arrVals map[string]*[]string, nextPage string, f *factory.Factory) {
+func printHint(cmd *cobra.Command, spec Spec, posArgs []string, strVals map[string]*string, intVals map[string]*int, arrVals map[string]*[]string, boolVals map[string]*bool, nextPage string, f *factory.Factory) {
 	value := nextPage
 	if spec.NextPage.FromURL != "" {
 		value = ""
@@ -327,6 +327,10 @@ func printHint(cmd *cobra.Command, spec Spec, posArgs []string, strVals map[stri
 			continue // re-emitted below with the new value
 		}
 		switch {
+		case fl.Bool:
+			if *boolVals[fl.Name] {
+				parts = append(parts, "--"+fl.Name)
+			}
 		case fl.Int:
 			if v := *intVals[fl.Name]; v != fl.IntDefault {
 				parts = append(parts, "--"+fl.Name, strconv.Itoa(v))

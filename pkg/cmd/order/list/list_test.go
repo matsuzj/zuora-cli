@@ -86,6 +86,42 @@ func TestOrderList_SubscriptionPending(t *testing.T) {
 	assert.Contains(t, stdout, "O-PENDING")
 }
 
+// TestOrderList_NextPageHint covers the pagination hint with the --pending bool
+// flag registered, which used to panic on any response carrying nextPage (#565).
+func TestOrderList_NextPageHint(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		args []string
+		path string
+		want string
+	}{
+		{
+			"without pending",
+			[]string{"order", "list"},
+			"/v1/orders",
+			"  zr order list --page 2\n",
+		},
+		{
+			"with pending",
+			[]string{"order", "list", "--subscription", "A-S00000001", "--pending"},
+			"/v1/orders/subscription/A-S00000001/pending",
+			"  zr order list --subscription A-S00000001 --pending --page 2\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			handler := cmdtest.OK(t, "GET", tc.path, map[string]interface{}{
+				"orders":   []map[string]interface{}{{"orderNumber": "O-00000001"}},
+				"nextPage": "https://api.example.com" + tc.path + "?page=2",
+			})
+
+			stdout, stderr, err := cmdtest.Run(t, "order", newCmd, handler, tc.args...)
+			require.NoError(t, err)
+			assert.Contains(t, stdout, "O-00000001")
+			assert.Contains(t, stderr, tc.want)
+		})
+	}
+}
+
 func TestOrderList_PendingRequiresSubscription(t *testing.T) {
 	// --pending without --subscription is rejected before any request.
 	_, _, err := cmdtest.Run(t, "order", newCmd, nil, "order", "list", "--pending")

@@ -64,7 +64,7 @@ cover: test
 # x/tools v0.44.0 and runs clean. `go run …@version` uses govulncheck's OWN
 # module graph (x/tools v0.44.0), independent of this repo's x/tools v0.46.0
 # (kept for cmd/deadcode). Revisit the pin once a govulncheck > v1.4.0 fixes the
-# Go 1.26 crash; it is not dependabot-tracked, so the bump is manual.
+# Go 1.26 crash; it is not Renovate-tracked, so the bump is manual.
 vuln:
 	go run golang.org/x/vuln/cmd/govulncheck@v1.3.0 ./...
 
@@ -92,7 +92,7 @@ OUT_WRITE_ALLOWLIST := \
 	pkg/cmd/auth/token.go
 
 # staticcheck/deadcode run via go.mod's `tool` directive, so local and CI
-# always use the same pinned version (dependabot bumps it) — no separate
+# always use the same pinned version (Renovate bumps it) — no separate
 # install needed. deadcode -test must stay EMPTY: code reachable from neither
 # the binary nor any test is deleted, not kept (P4-3 gate).
 lint:

@@ -13,8 +13,8 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdItems(f) }
 
 func TestInvoiceItems_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/invoices/inv-001/items", map[string]interface{}{
-		"invoiceItems": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/invoices/inv-001/items", map[string]any{
+		"invoiceItems": []map[string]any{
 			{
 				"id":               "item-001",
 				"subscriptionName": "S-00001",

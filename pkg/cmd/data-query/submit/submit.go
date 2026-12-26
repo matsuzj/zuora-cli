@@ -54,10 +54,10 @@ func runSubmit(cmd *cobra.Command, f *factory.Factory, sf *dqutil.SubmitFlags, a
 		Path:    dqutil.SubmitPath,
 		Body:    bytes.NewReader(body),
 		ReqOpts: reqOpts,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return dqutil.DetailFields(dqutil.UnwrapData(raw))
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if id := cmdutil.GetString(dqutil.UnwrapData(raw), "id"); id != "" {
 				return fmt.Sprintf("Data Query job %s submitted.\n", id)
 			}

@@ -24,7 +24,7 @@ func TestBillRunCreate_Success(t *testing.T) {
 		// The full --body payload must reach the server intact. (#484)
 		assert.JSONEq(t, `{"batches":["AllBatches"],"targetDate":"2026-06-30"}`, string(body))
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
 			"id":            "br-001",
 			"billRunNumber": "BR-00000001",
 			"status":        "Pending",

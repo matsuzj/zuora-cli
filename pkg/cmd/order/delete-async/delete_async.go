@@ -39,13 +39,13 @@ func runDeleteAsync(cmd *cobra.Command, f *factory.Factory, orderNumber string) 
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "DELETE",
 		Path:   fmt.Sprintf("/v1/async/orders/%s", url.PathEscape(orderNumber)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Job ID", Value: cmdutil.GetString(raw, "jobId")},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if jobID := cmdutil.GetString(raw, "jobId"); jobID != "" {
 				return fmt.Sprintf("Async order deletion started. Job ID: %s\nCheck status: zr order job-status %s\n", jobID, jobID)
 			}

@@ -15,14 +15,14 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdReverseRollover(f) }
 
 func TestPrepaidReverseRollover_Success(t *testing.T) {
-	var gotBody map[string]interface{}
+	var gotBody map[string]any
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "POST", r.Method)
 		assert.Equal(t, "/v1/ppdd/reverse-rollover", r.URL.Path)
 		assert.Equal(t, "application/json", r.Header.Get("Content-Type"))
 		_ = json.NewDecoder(r.Body).Decode(&gotBody)
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 		})
 	})

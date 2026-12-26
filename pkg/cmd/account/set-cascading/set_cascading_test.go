@@ -18,7 +18,7 @@ func TestSetCascading_Success(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/accounts/A001/payment-methods/cascading",
 		JSONBody: `{"paymentMethodId":"pm-1"}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	_, stderr, err := cmdtest.Run(t, "account", newCmd, handler, "account", "set-cascading", "A001", "--body", `{"paymentMethodId":"pm-1"}`)

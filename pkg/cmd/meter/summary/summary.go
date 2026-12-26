@@ -49,7 +49,7 @@ func runSummary(cmd *cobra.Command, opts *summaryOptions, meterID string) error 
 	f := opts.Factory
 	// Build the JSON body: start with --body if provided, otherwise empty object,
 	// then merge in --run-type.
-	var bodyMap map[string]interface{}
+	var bodyMap map[string]any
 	if opts.Body != "" {
 		bodyReader, err := cmdutil.ResolveBody(opts.Body, f.IOStreams.In)
 		if err != nil {
@@ -60,10 +60,10 @@ func runSummary(cmd *cobra.Command, opts *summaryOptions, meterID string) error 
 			return fmt.Errorf("parsing body: %w", err)
 		}
 		if bodyMap == nil {
-			bodyMap = make(map[string]interface{})
+			bodyMap = make(map[string]any)
 		}
 	} else {
-		bodyMap = make(map[string]interface{})
+		bodyMap = make(map[string]any)
 	}
 	bodyMap["runType"] = opts.RunType
 
@@ -76,16 +76,16 @@ func runSummary(cmd *cobra.Command, opts *summaryOptions, meterID string) error 
 		Method: "POST",
 		Path:   fmt.Sprintf("/meters/%s/summary", url.PathEscape(meterID)),
 		Body:   bytes.NewReader(bodyBytes),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Real shape per the official API reference (doc-verified 2026-07-05,
 			// #486; this sandbox cannot probe mediation endpoints): the envelope is
 			// {success, data:{requestId, requestTime, query:{runType,…}, output:[…]}}.
 			// The previous flat meterId/runType keys do not exist; runType lives
 			// nested under data.query. Full output groups are available via --json.
 			// LIVE-UNVERIFIED(meter summary envelope {success,data:{query,output[]}}; since 2026-07-05; trigger: tenant with mediation/metering provisioned)
-			data, _ := raw["data"].(map[string]interface{})
-			query, _ := data["query"].(map[string]interface{})
-			groups, _ := data["output"].([]interface{})
+			data, _ := raw["data"].(map[string]any)
+			query, _ := data["query"].(map[string]any)
+			groups, _ := data["output"].([]any)
 			return []output.DetailField{
 				{Key: "Request ID", Value: cmdutil.GetString(data, "requestId")},
 				{Key: "Request Time", Value: cmdutil.GetString(data, "requestTime")},

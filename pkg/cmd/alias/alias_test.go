@@ -128,7 +128,7 @@ func TestListCommand_JSON(t *testing.T) {
 	root.SetArgs([]string{"alias", "list", "--json"})
 	require.NoError(t, root.Execute())
 
-	var got []map[string]interface{}
+	var got []map[string]any
 	require.NoError(t, json.Unmarshal(out.Bytes(), &got),
 		"alias list --json must emit valid JSON, not tab-separated text")
 	require.Len(t, got, 2)

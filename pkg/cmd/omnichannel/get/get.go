@@ -31,7 +31,7 @@ func runGet(cmd *cobra.Command, f *factory.Factory, subscriptionKey string) erro
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/omni-channel-subscriptions/%s", url.PathEscape(subscriptionKey)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Real shape per the official API reference (doc-verified 2026-07-05,
 			// #414): the response is flat and carries NONE of the previously read
 			// keys — subscriptionKey is only the path-parameter name, the states

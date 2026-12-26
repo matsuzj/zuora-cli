@@ -104,11 +104,11 @@ func ResolveSQL(args []string, file string) (string, error) {
 // (DSV) and readDeleted follow the API reference but were not exercised live.
 // LIVE-UNVERIFIED(data-query columnSeparator/readDeleted submit options; since 2026-06-29; trigger: any tenant - submit a DSV/readDeleted job)
 func BuildSubmitBody(sql string, sf *SubmitFlags) ([]byte, error) {
-	body := map[string]interface{}{
+	body := map[string]any{
 		"query":        sql,
 		"outputFormat": sf.OutputFormat,
 		"compression":  sf.Compression,
-		"output":       map[string]interface{}{"target": "S3"},
+		"output":       map[string]any{"target": "S3"},
 	}
 	if sf.ColumnSeparator != "" {
 		body["columnSeparator"] = sf.ColumnSeparator
@@ -127,16 +127,16 @@ func BuildSubmitBody(sql string, sf *SubmitFlags) ([]byte, error) {
 
 // UnwrapData returns the "data" object of a Data Query response, or the raw map
 // itself when there is no "data" envelope (defensive against shape drift).
-func UnwrapData(raw map[string]interface{}) map[string]interface{} {
-	if d, ok := raw["data"].(map[string]interface{}); ok {
+func UnwrapData(raw map[string]any) map[string]any {
+	if d, ok := raw["data"].(map[string]any); ok {
 		return d
 	}
 	return raw
 }
 
 // DecodeData parses a Data Query response body and returns its data object.
-func DecodeData(body []byte) (map[string]interface{}, error) {
-	var raw map[string]interface{}
+func DecodeData(body []byte) (map[string]any, error) {
+	var raw map[string]any
 	if err := json.Unmarshal(body, &raw); err != nil {
 		return nil, fmt.Errorf("parsing response: %w", err)
 	}
@@ -148,7 +148,7 @@ func DecodeData(body []byte) (map[string]interface{}, error) {
 // live-verified against an apac-sandbox tenant (2026-06-29). outputRows and
 // processingTime come back as JSON numbers, so GetDecimal renders them as plain
 // decimals rather than scientific notation.
-func DetailFields(d map[string]interface{}) []output.DetailField {
+func DetailFields(d map[string]any) []output.DetailField {
 	return []output.DetailField{
 		{Key: "ID", Value: cmdutil.GetString(d, "id")},
 		{Key: "Status", Value: cmdutil.GetString(d, "queryStatus")},

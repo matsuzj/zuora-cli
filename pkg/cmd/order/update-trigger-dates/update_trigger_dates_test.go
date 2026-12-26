@@ -16,7 +16,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdUpdateTriggerDates(f) }
 
 func TestOrderUpdateTriggerDates_Success(t *testing.T) {
-	var gotBody map[string]interface{}
+	var gotBody map[string]any
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "PUT", r.Method)
 		assert.Equal(t, "/v1/orders/O-00000001/triggerDates", r.URL.Path)
@@ -25,7 +25,7 @@ func TestOrderUpdateTriggerDates_Success(t *testing.T) {
 		_ = json.Unmarshal(raw, &gotBody)
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 		})
 	})

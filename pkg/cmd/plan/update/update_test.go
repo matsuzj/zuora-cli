@@ -26,7 +26,7 @@ func TestPlanUpdate_Success(t *testing.T) {
 			assert.JSONEq(t, `{"id":"plan-001","name":"Updated Plan"}`, string(body))
 		}
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"id":   "plan-001",
 			"name": "Updated Plan",
 		})

@@ -25,7 +25,7 @@ func TestPaymentTransfer_Success(t *testing.T) {
 		if assert.NoError(t, rerr) {
 			assert.JSONEq(t, `{"accountId":"acc-002"}`, string(body))
 		}
-		cmdtest.OK(t, "", "", map[string]interface{}{
+		cmdtest.OK(t, "", "", map[string]any{
 			"id":        "pay-001",
 			"number":    "P-00000001", // real Payments field is "number" (see payment/get); "paymentNumber" never existed
 			"accountId": "acc-002",

@@ -21,14 +21,14 @@ func TestFulfillmentUpdate_Success(t *testing.T) {
 		assert.Equal(t, "/v1/fulfillments/F-00000001", r.URL.Path)
 
 		bodyBytes, _ := io.ReadAll(r.Body)
-		var reqBody map[string]interface{}
+		var reqBody map[string]any
 		require.NoError(t, json.Unmarshal(bodyBytes, &reqBody))
 		assert.Equal(t, float64(10), reqBody["quantity"])
 
 		w.WriteHeader(200)
 		// REAL response: only {processId, requestId, success, reasons} —
 		// the old fixture fabricated a "key" the API never returns.
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success":   true,
 			"processId": "proc-123",
 			"requestId": "req-456",

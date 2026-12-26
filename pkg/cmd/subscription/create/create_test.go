@@ -18,7 +18,7 @@ func TestSubscriptionCreate_Success(t *testing.T) {
 		Method:   "POST",
 		Path:     "/v1/subscriptions",
 		JSONBody: `{"accountKey":"A001"}`,
-		Respond: map[string]interface{}{
+		Respond: map[string]any{
 			"success":            true,
 			"subscriptionId":     "sub-123",
 			"subscriptionNumber": "A-S001",

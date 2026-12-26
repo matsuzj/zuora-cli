@@ -31,11 +31,11 @@ func runGet(cmd *cobra.Command, f *factory.Factory, rampNumber string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/ramps/%s", url.PathEscape(rampNumber)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// GET /v1/ramps/{id} wraps the ramp under a top-level "ramp" object, and its
 			// number field is "number" (not "rampNumber"). Fall back to the top level so
 			// an unwrapped response still renders.
-			ramp, _ := raw["ramp"].(map[string]interface{})
+			ramp, _ := raw["ramp"].(map[string]any)
 			if ramp == nil {
 				ramp = raw
 			}

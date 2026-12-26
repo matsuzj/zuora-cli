@@ -47,7 +47,7 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 		Method: "POST",
 		Path:   "/v1/omni-channel-subscriptions",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Real POST response per the official API reference (doc-verified
 			// 2026-07-05, #414): {subscriptionId, subscriptionNumber, accountId,
 			// accountNumber, success, …} — there is no subscriptionKey key, so
@@ -60,7 +60,7 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if num := cmdutil.GetString(raw, "subscriptionNumber"); num != "" {
 				return fmt.Sprintf("Omni-channel subscription %s created.\n", num)
 			}

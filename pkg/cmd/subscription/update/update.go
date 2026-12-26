@@ -41,12 +41,12 @@ func runUpdate(cmd *cobra.Command, f *factory.Factory, key, body string) error {
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/subscriptions/%s", url.PathEscape(key)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Subscription %s updated.\n", key)
 		},
 	})

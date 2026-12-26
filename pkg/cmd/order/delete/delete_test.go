@@ -32,7 +32,7 @@ func TestOrderDelete_RequiresArg(t *testing.T) {
 }
 
 func TestOrderDelete_BodyResponse(t *testing.T) {
-	handler := cmdtest.OK(t, "DELETE", "/v1/orders/O-1", map[string]interface{}{
+	handler := cmdtest.OK(t, "DELETE", "/v1/orders/O-1", map[string]any{
 		"success": true, "jobId": "job-1",
 	})
 

@@ -48,7 +48,7 @@ func runUpdate(cmd *cobra.Command, opts *updateOptions, itemID string) error {
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/fulfillment-items/%s", url.PathEscape(itemID)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// PUT /v1/fulfillment-items/{id} returns only {processId,
 			// requestId, success, reasons} — no "id" field (#56 class).
 			return []output.DetailField{
@@ -56,7 +56,7 @@ func runUpdate(cmd *cobra.Command, opts *updateOptions, itemID string) error {
 				{Key: "Process ID", Value: cmdutil.GetString(raw, "processId")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Fulfillment item %s updated.\n", itemID)
 		},
 	})

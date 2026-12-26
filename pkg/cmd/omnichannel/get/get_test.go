@@ -15,7 +15,7 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 func TestOmnichannelGet_Success(t *testing.T) {
 	// Doc-verified flat shape (#414): the old fixture's subscriptionKey/status/
 	// channel keys do not exist in the real response.
-	handler := cmdtest.OK(t, "GET", "/v1/omni-channel-subscriptions/S-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/omni-channel-subscriptions/S-001", map[string]any{
 		"success":                true,
 		"id":                     "omni-9001",
 		"subscriptionNumber":     "OCS-00042",

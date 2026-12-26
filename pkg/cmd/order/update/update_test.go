@@ -19,12 +19,12 @@ func TestOrderUpdate_Success(t *testing.T) {
 		assert.Equal(t, "PUT", r.Method)
 		assert.Equal(t, "/v1/orders/O-00000001", r.URL.Path)
 
-		var body map[string]interface{}
+		var body map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
 		assert.Equal(t, "Completed", body["orderDate"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success":     true,
 			"orderNumber": "O-00000001",
 			"status":      "Completed",

@@ -20,9 +20,9 @@ func TestCommitmentPeriods_ByCommitment_Success(t *testing.T) {
 		assert.Equal(t, "/v1/commitments/periods", r.URL.Path)
 		assert.Equal(t, "CMT-00000001", r.URL.Query().Get("commitmentKey"))
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"periods": []map[string]interface{}{
+			"periods": []map[string]any{
 				{
 					"periodId":      "PRD-00000001",
 					"commitmentKey": "CMT-00000001",
@@ -47,9 +47,9 @@ func TestCommitmentPeriods_ByAccount_Success(t *testing.T) {
 		assert.Equal(t, "2026-01-01", r.URL.Query().Get("startDate"))
 		assert.Equal(t, "2026-12-31", r.URL.Query().Get("endDate"))
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"periods": []map[string]interface{}{
+			"periods": []map[string]any{
 				{
 					"periodId":      "PRD-00000002",
 					"accountNumber": "A00000001",

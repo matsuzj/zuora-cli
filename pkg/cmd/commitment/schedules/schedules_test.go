@@ -13,9 +13,9 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdSchedules(f) }
 
 func TestCommitmentSchedules_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/commitments/CMT-00000001/schedules", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/commitments/CMT-00000001/schedules", map[string]any{
 		"success": true,
-		"schedules": []map[string]interface{}{
+		"schedules": []map[string]any{
 			{
 				"scheduleNumber": "SCH-00000001",
 				"startDate":      "2026-01-01",

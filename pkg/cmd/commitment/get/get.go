@@ -31,7 +31,7 @@ func runGet(cmd *cobra.Command, f *factory.Factory, commitmentKey string) error 
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/commitments/%s", url.PathEscape(commitmentKey)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				{Key: "Commitment Number", Value: cmdutil.GetString(raw, "commitmentNumber")},

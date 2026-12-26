@@ -51,7 +51,7 @@ func runTransfer(cmd *cobra.Command, opts *transferOptions, paymentID string) er
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/payments/%s/transfer", url.PathEscape(paymentID)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				// The Payments response field is "number" (matching payment
@@ -64,7 +64,7 @@ func runTransfer(cmd *cobra.Command, opts *transferOptions, paymentID string) er
 				{Key: "Success", Value: cmdutil.GetBool(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Payment %s transferred.\n", paymentID)
 		},
 	})

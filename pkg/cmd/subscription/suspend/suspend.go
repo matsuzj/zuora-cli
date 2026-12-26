@@ -80,7 +80,7 @@ func runSuspend(cmd *cobra.Command, f *factory.Factory, opts *suspendOptions, ke
 			return err
 		}
 	} else {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"suspendPolicy": opts.Policy,
 		}
 		if opts.SuspendDate != "" {
@@ -101,12 +101,12 @@ func runSuspend(cmd *cobra.Command, f *factory.Factory, opts *suspendOptions, ke
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/subscriptions/%s/suspend", url.PathEscape(key)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Subscription %s suspended.\n", key)
 		},
 	})

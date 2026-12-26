@@ -56,10 +56,10 @@ func TestResolveSQL(t *testing.T) {
 func TestBuildSubmitBody_RequiresOutputTarget(t *testing.T) {
 	b, err := BuildSubmitBody("SELECT 1", &SubmitFlags{OutputFormat: "JSON", Compression: "NONE"})
 	require.NoError(t, err)
-	var body map[string]interface{}
+	var body map[string]any
 	require.NoError(t, json.Unmarshal(b, &body))
 	assert.Equal(t, "SELECT 1", body["query"])
-	out, ok := body["output"].(map[string]interface{})
+	out, ok := body["output"].(map[string]any)
 	require.True(t, ok, "output object must be present")
 	assert.Equal(t, "S3", out["target"])
 }
@@ -188,7 +188,7 @@ func TestBuildSubmitBody_AllOptions(t *testing.T) {
 		Source: "WAREHOUSE", ReadDeleted: true, UseIndexJoin: true,
 	})
 	require.NoError(t, err)
-	var body map[string]interface{}
+	var body map[string]any
 	require.NoError(t, json.Unmarshal(b, &body))
 	assert.Equal(t, "DSV", body["outputFormat"])
 	assert.Equal(t, "GZIP", body["compression"])
@@ -199,10 +199,10 @@ func TestBuildSubmitBody_AllOptions(t *testing.T) {
 }
 
 func TestUnwrapData(t *testing.T) {
-	d := UnwrapData(map[string]interface{}{"data": map[string]interface{}{"id": "x"}})
+	d := UnwrapData(map[string]any{"data": map[string]any{"id": "x"}})
 	assert.Equal(t, "x", d["id"])
 	// No data envelope → returns the raw map unchanged.
-	raw := map[string]interface{}{"id": "y"}
+	raw := map[string]any{"id": "y"}
 	assert.Equal(t, raw, UnwrapData(raw))
 }
 
@@ -219,7 +219,7 @@ func TestDetailFields(t *testing.T) {
 	got := map[string]string{}
 	// outputRows/processingTime as JSON numbers (float64): must render as plain
 	// decimals, NOT scientific notation.
-	for _, fld := range DetailFields(map[string]interface{}{
+	for _, fld := range DetailFields(map[string]any{
 		"id": "a", "queryStatus": "completed", "outputRows": float64(1000000), "processingTime": float64(2500), "dataFile": "u",
 	}) {
 		got[fld.Key] = fld.Value

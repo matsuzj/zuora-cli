@@ -42,7 +42,7 @@ func TestFulfillmentDelete_JSON(t *testing.T) {
 }
 
 func TestFulfillmentDelete_BodyResponse(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{"success": true})
+	handler := cmdtest.OK(t, "", "", map[string]any{"success": true})
 
 	stdout, _, err := cmdtest.Run(t, "fulfillment", newCmd, handler, "fulfillment", "delete", "F-1", "--confirm")
 	require.NoError(t, err)

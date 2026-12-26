@@ -13,9 +13,9 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdChangelog(f) }
 
 func TestChangelog_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscription-change-logs/S-00000001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscription-change-logs/S-00000001", map[string]any{
 		"success": true,
-		"changeLogs": []map[string]interface{}{
+		"changeLogs": []map[string]any{
 			{"type": "Create", "date": "2026-01-17"},
 		},
 	})
@@ -31,9 +31,9 @@ func TestChangelog_Success(t *testing.T) {
 
 // TestChangelog_Version folds in the old `changelog-version` via --version.
 func TestChangelog_Version(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscription-change-logs/S-00000001/versions/2", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscription-change-logs/S-00000001/versions/2", map[string]any{
 		"success":    true,
-		"changeLogs": []map[string]interface{}{{"type": "Update", "version": 2}},
+		"changeLogs": []map[string]any{{"type": "Update", "version": 2}},
 	})
 
 	stdout, _, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "changelog", "S-00000001", "--version", "2")
@@ -46,9 +46,9 @@ func TestChangelog_Version(t *testing.T) {
 
 // TestChangelog_ByOrder folds in the old `changelog-by-order` via --order.
 func TestChangelog_ByOrder(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscription-change-logs/orders/O-00000001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscription-change-logs/orders/O-00000001", map[string]any{
 		"success":    true,
-		"changeLogs": []map[string]interface{}{{"type": "Update", "orderNumber": "O-00000001"}},
+		"changeLogs": []map[string]any{{"type": "Update", "orderNumber": "O-00000001"}},
 	})
 
 	stdout, _, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "changelog", "--order", "O-00000001")

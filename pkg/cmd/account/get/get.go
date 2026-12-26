@@ -43,22 +43,22 @@ func runGet(cmd *cobra.Command, f *factory.Factory, key string) error {
 
 	fmtOpts := output.FromCmd(cmd)
 
-	var raw map[string]interface{}
+	var raw map[string]any
 	if err := json.Unmarshal(resp.Body, &raw); err != nil {
 		return fmt.Errorf("parsing response: %w", err)
 	}
 
 	// Zuora GET /v1/accounts/{key} returns nested sub-objects:
 	// basicInfo, billingAndPayment, metrics, billToContact, soldToContact, taxInfo
-	basicInfo, _ := raw["basicInfo"].(map[string]interface{})
+	basicInfo, _ := raw["basicInfo"].(map[string]any)
 	if basicInfo == nil {
 		basicInfo = raw
 	}
-	billing, _ := raw["billingAndPayment"].(map[string]interface{})
+	billing, _ := raw["billingAndPayment"].(map[string]any)
 	if billing == nil {
 		billing = raw
 	}
-	metrics, _ := raw["metrics"].(map[string]interface{})
+	metrics, _ := raw["metrics"].(map[string]any)
 	if metrics == nil {
 		metrics = raw
 	}

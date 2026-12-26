@@ -31,9 +31,9 @@ func runGet(cmd *cobra.Command, f *factory.Factory, fulfillmentKey string) error
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/fulfillments/%s", url.PathEscape(fulfillmentKey)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// back to the top level so an unwrapped response still renders.
-			ful, _ := raw["fulfillment"].(map[string]interface{})
+			ful, _ := raw["fulfillment"].(map[string]any)
 			if ful == nil {
 				ful = raw
 			}

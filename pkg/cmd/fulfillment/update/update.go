@@ -48,7 +48,7 @@ func runUpdate(cmd *cobra.Command, opts *updateOptions, fulfillmentKey string) e
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/fulfillments/%s", url.PathEscape(fulfillmentKey)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// PUT /v1/fulfillments/{key} returns only {processId, requestId,
 			// success, reasons} — no "key" field (sibling of the #56 class).
 			return []output.DetailField{
@@ -56,7 +56,7 @@ func runUpdate(cmd *cobra.Command, opts *updateOptions, fulfillmentKey string) e
 				{Key: "Process ID", Value: cmdutil.GetString(raw, "processId")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Fulfillment %s updated.\n", fulfillmentKey)
 		},
 	})

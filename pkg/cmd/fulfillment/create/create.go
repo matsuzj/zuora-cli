@@ -47,7 +47,7 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 		Method: "POST",
 		Path:   "/v1/fulfillments",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			fulfillmentID, fulfillmentNumber := firstFulfillment(raw)
 			return []output.DetailField{
 				{Key: "Fulfillment Number", Value: fulfillmentNumber},
@@ -55,7 +55,7 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			fulfillmentID, fulfillmentNumber := firstFulfillment(raw)
 			ref := fulfillmentNumber
 			if ref == "" {
@@ -73,9 +73,9 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 // the bulk response. POST /v1/fulfillments is the BULK create endpoint: the
 // created object(s) are returned under a top-level "fulfillments" array (keyed
 // by id/fulfillmentNumber), not a flat top-level "key". "success" is top-level.
-func firstFulfillment(raw map[string]interface{}) (id, number string) {
-	if arr, ok := raw["fulfillments"].([]interface{}); ok && len(arr) > 0 {
-		if first, ok := arr[0].(map[string]interface{}); ok {
+func firstFulfillment(raw map[string]any) (id, number string) {
+	if arr, ok := raw["fulfillments"].([]any); ok && len(arr) > 0 {
+		if first, ok := arr[0].(map[string]any); ok {
 			id = cmdutil.GetString(first, "id")
 			number = cmdutil.GetString(first, "fulfillmentNumber")
 		}

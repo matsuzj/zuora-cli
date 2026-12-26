@@ -15,7 +15,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdReverse(f) }
 
 func TestInvoiceReverse_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/reverse", map[string]interface{}{
+	handler := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/reverse", map[string]any{
 		"id":            "inv-001",
 		"invoiceNumber": "INV-REV-9001",
 		"status":        "Reversed",
@@ -48,7 +48,7 @@ func TestInvoiceReverse_RequiresArg(t *testing.T) {
 // and rejects requests without a Content-Type, which the client sets only
 // when a body is present — the command must send an explicit "{}".
 func TestInvoiceReverse_SendsEmptyJSONBody(t *testing.T) {
-	inner := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/reverse", map[string]interface{}{
+	inner := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/reverse", map[string]any{
 		"id": "inv-001", "status": "Reversed", "success": true,
 	})
 	handler := func(w http.ResponseWriter, r *http.Request) {

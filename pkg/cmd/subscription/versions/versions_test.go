@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdVersions(f) }
 
 func TestSubscriptionVersions_Detail(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S001/versions/1", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S001/versions/1", map[string]any{
 		"id": "sub-1", "subscriptionNumber": "A-S001", "version": 1,
 		"status": "Active", "termType": "TERMED",
 		"termStartDate": "2032-02-01", "termEndDate": "2033-02-01",

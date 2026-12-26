@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestInvoiceGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/invoices/inv-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/invoices/inv-001", map[string]any{
 		"id":            "inv-001",
 		"invoiceNumber": "INV00001",
 		"invoiceDate":   "2026-01-15",
@@ -44,7 +44,7 @@ func TestInvoiceGet_Success(t *testing.T) {
 }
 
 func TestInvoiceGet_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
 		"id":            "inv-001",
 		"invoiceNumber": "INV00001",
 		"success":       true,

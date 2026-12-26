@@ -31,7 +31,7 @@ func runGet(cmd *cobra.Command, f *factory.Factory, paymentID string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/payments/%s", url.PathEscape(paymentID)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				// The response field is "number" (matching creditmemo/

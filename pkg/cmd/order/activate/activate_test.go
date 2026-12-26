@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdActivate(f) }
 
 func TestOrderActivate_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "PUT", "/v1/orders/O-00000001/activate", map[string]interface{}{
+	handler := cmdtest.OK(t, "PUT", "/v1/orders/O-00000001/activate", map[string]any{
 		"success":     true,
 		"orderNumber": "O-00000001",
 		"status":      "Completed",

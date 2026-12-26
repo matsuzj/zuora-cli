@@ -21,12 +21,12 @@ func TestOrderUpdateCustomFields_Success(t *testing.T) {
 		assert.Equal(t, "/v1/orders/O-00000001/customFields", r.URL.Path)
 
 		raw, _ := io.ReadAll(r.Body)
-		var sent map[string]interface{}
+		var sent map[string]any
 		require.NoError(t, json.Unmarshal(raw, &sent))
 		assert.Equal(t, "value", sent["cf_MyField__c"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 		})
 	})

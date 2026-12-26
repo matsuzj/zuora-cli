@@ -28,7 +28,7 @@ func newTestRoot(f *factory.Factory) *cobra.Command {
 func TestAuthLogin_WithFlags(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "new-token",
 			"token_type":   "bearer",
 			"expires_in":   3600,
@@ -65,7 +65,7 @@ func TestAuthLogin_VerboseDoesNotLeakSecret(t *testing.T) {
 	const issued = "issued-token-value"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": issued, "token_type": "bearer", "expires_in": 3600,
 		})
 	}))
@@ -104,7 +104,7 @@ func TestAuthLogin_EnvVarFallback(t *testing.T) {
 		assert.Equal(t, "env-id", r.PostForm.Get("client_id"), "env client ID must be POSTed")
 		assert.Equal(t, "env-secret", r.PostForm.Get("client_secret"), "env client secret must be POSTed")
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "env-token", "token_type": "bearer", "expires_in": 3600,
 		})
 	}))
@@ -159,7 +159,7 @@ func TestAuthLogin_KeyringPersistFailureWarnsButSucceeds(t *testing.T) {
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "kr-token", "token_type": "bearer", "expires_in": 3600,
 		})
 	}))
@@ -275,12 +275,12 @@ func TestAuthStatus_JSON(t *testing.T) {
 	root.SetArgs([]string{"auth", "status", "--json"})
 	require.NoError(t, root.Execute())
 
-	var got map[string]interface{}
+	var got map[string]any
 	require.NoError(t, json.Unmarshal(out.Bytes(), &got),
 		"auth status --json must emit valid JSON, not plain text")
 	assert.Equal(t, "sandbox", got["environment"])
 	assert.Equal(t, "keyring", got["credentials"])
-	tok, ok := got["token"].(map[string]interface{})
+	tok, ok := got["token"].(map[string]any)
 	require.True(t, ok, "token must be a nested object")
 	assert.Equal(t, "valid", tok["status"])
 }

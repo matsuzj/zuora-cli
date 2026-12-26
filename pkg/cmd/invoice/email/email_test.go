@@ -25,7 +25,7 @@ func TestInvoiceEmail_Success(t *testing.T) {
 		if assert.NoError(t, rerr) {
 			assert.JSONEq(t, `{"emailAddresses":"user@example.com"}`, string(body))
 		}
-		cmdtest.OK(t, "", "", map[string]interface{}{
+		cmdtest.OK(t, "", "", map[string]any{
 			"success": true,
 		})(w, r)
 	}

@@ -31,7 +31,7 @@ func runStatus(cmd *cobra.Command, f *factory.Factory, meterID, version string) 
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/meters/%s/%s/runStatus", url.PathEscape(meterID), url.PathEscape(version)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// Real shape per the official API reference (doc-verified 2026-07-05,
 			// #486; this sandbox cannot probe mediation endpoints): the envelope is
 			// {success, data:{runStatus, runStatusDescription}} — runStatus is an
@@ -39,7 +39,7 @@ func runStatus(cmd *cobra.Command, f *factory.Factory, meterID, version string) 
 			// flat keys (meterId/version/status/runType/startTime/endTime) do not
 			// exist in the response.
 			// LIVE-UNVERIFIED(meter runStatus envelope {success,data:{runStatus int enum,...}}; since 2026-07-05; trigger: tenant with mediation/metering provisioned)
-			data, _ := raw["data"].(map[string]interface{})
+			data, _ := raw["data"].(map[string]any)
 			return []output.DetailField{
 				{Key: "Run Status", Value: cmdutil.GetDecimal(data, "runStatus")},
 				{Key: "Description", Value: cmdutil.GetString(data, "runStatusDescription")},

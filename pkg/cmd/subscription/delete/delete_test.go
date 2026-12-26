@@ -28,7 +28,7 @@ func TestDelete_EmptyBody(t *testing.T) {
 }
 
 func TestDelete_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "PUT", "/v1/subscriptions/A-S001/delete", map[string]interface{}{"success": true})
+	handler := cmdtest.OK(t, "PUT", "/v1/subscriptions/A-S001/delete", map[string]any{"success": true})
 
 	_, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "delete", "A-S001", "--confirm")
 	require.NoError(t, err)

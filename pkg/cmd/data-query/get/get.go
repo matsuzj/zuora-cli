@@ -22,7 +22,7 @@ func NewCmdGet(f *factory.Factory) *cobra.Command {
 			return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 				Method: "GET",
 				Path:   dqutil.JobPath(args[0]),
-				Fields: func(raw map[string]interface{}) []output.DetailField {
+				Fields: func(raw map[string]any) []output.DetailField {
 					return dqutil.DetailFields(dqutil.UnwrapData(raw))
 				},
 			})

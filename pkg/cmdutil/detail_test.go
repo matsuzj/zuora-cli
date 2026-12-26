@@ -28,7 +28,7 @@ func detailCmd(args ...string) *cobra.Command {
 	return cmd
 }
 
-func idFields(raw map[string]interface{}) []output.DetailField {
+func idFields(raw map[string]any) []output.DetailField {
 	return []output.DetailField{{Key: "ID", Value: GetString(raw, "id")}}
 }
 
@@ -67,7 +67,7 @@ func TestRunDetail_POSTSendsBodyAndSuccessMsg(t *testing.T) {
 	err := RunDetail(detailCmd(), f, Action{
 		Method: "POST", Path: "/v1/things", Body: strings.NewReader(`{"name":"x"}`),
 		Fields: idFields,
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if id := GetString(raw, "id"); id != "" {
 				return "Thing " + id + " created.\n"
 			}
@@ -90,7 +90,7 @@ func TestRunDetail_SuccessMsgSuppressedWhenEmpty(t *testing.T) {
 
 	err := RunDetail(detailCmd(), f, Action{
 		Method: "POST", Path: "/v1/things", Fields: idFields,
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if id := GetString(raw, "id"); id != "" {
 				return "never\n"
 			}
@@ -176,7 +176,7 @@ func TestRunDetail_EmptyBodyWithMsgIsSuccess(t *testing.T) {
 
 	err := RunDetail(detailCmd(), f, Action{
 		Method: "PUT", Path: "/v1/things/T-1/activate", Fields: idFields,
-		SuccessMsg: func(map[string]interface{}) string { return "Activated T-1.\n" },
+		SuccessMsg: func(map[string]any) string { return "Activated T-1.\n" },
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "Activated T-1.\n", errOut.String())

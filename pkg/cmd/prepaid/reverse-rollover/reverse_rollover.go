@@ -50,12 +50,12 @@ func runReverseRollover(cmd *cobra.Command, opts *reverseRolloverOptions) error 
 		Method: "POST",
 		Path:   "/v1/ppdd/reverse-rollover",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return "Prepaid reverse rollover completed.\n"
 		},
 	})

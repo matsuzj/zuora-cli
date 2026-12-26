@@ -33,8 +33,8 @@ func TestDebitMemoList_Success(t *testing.T) {
 		assert.Equal(t, "/v1/debitmemos", r.URL.Path)
 		assert.Equal(t, "A00000001", r.URL.Query().Get("accountNumber"))
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"debitmemos": []map[string]interface{}{
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"debitmemos": []map[string]any{
 				{
 					"id":            "dm-001",
 					"number":        "DM00001",
@@ -66,8 +66,8 @@ func TestDebitMemoList_Success(t *testing.T) {
 }
 
 func TestDebitMemoList_CSV(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"debitmemos": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"debitmemos": []map[string]any{
 			{"id": "dm-001", "number": "DM00001", "amount": 110.0, "balance": 110.0, "status": "Posted", "accountNumber": "A1"},
 		},
 		"success": true,
@@ -94,7 +94,7 @@ func TestDebitMemoList_AccountIDMapsToAccountIdQuery(t *testing.T) {
 		assert.Equal(t, "acct-123", r.URL.Query().Get("accountId"))
 		assert.Empty(t, r.URL.Query().Get("accountNumber"), "--account-id must not populate accountNumber")
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{"debitmemos": []map[string]interface{}{}, "success": true})
+		_ = json.NewEncoder(w).Encode(map[string]any{"debitmemos": []map[string]any{}, "success": true})
 	})
 
 	_, _, err := cmdtest.Run(t, "debitmemo", newCmd, handler, "debitmemo", "list", "--account-id", "acct-123")
@@ -105,8 +105,8 @@ func TestDebitMemoList_CSVHeaderAndColumnOrder(t *testing.T) {
 	// The CSV header row and column ORDER are a compatibility contract for scripts
 	// (cut -d, / fixed columns). Pin them so a Columns reorder/rename is a visible,
 	// reviewed change rather than a silent break.
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
-		"debitmemos": []map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
+		"debitmemos": []map[string]any{
 			{"id": "dm-001", "number": "DM00001", "debitMemoDate": "2026-01-15", "amount": 110.0, "balance": 95.5, "status": "Posted", "accountNumber": "A1"},
 		},
 		"success": true,

@@ -39,12 +39,12 @@ func runBulkUpdate(cmd *cobra.Command, f *factory.Factory, body string) error {
 		Method: "POST",
 		Path:   "/v1/order-line-items/bulk",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return "Order line items bulk updated.\n"
 		},
 	})

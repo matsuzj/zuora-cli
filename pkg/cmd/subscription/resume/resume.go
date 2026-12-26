@@ -80,7 +80,7 @@ func runResume(cmd *cobra.Command, f *factory.Factory, opts *resumeOptions, key 
 			return err
 		}
 	} else {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"resumePolicy": opts.Policy,
 		}
 		if opts.ResumeDate != "" {
@@ -101,12 +101,12 @@ func runResume(cmd *cobra.Command, f *factory.Factory, opts *resumeOptions, key 
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/subscriptions/%s/resume", url.PathEscape(key)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Subscription %s resumed.\n", key)
 		},
 	})

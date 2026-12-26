@@ -19,7 +19,7 @@ func TestContactUpdate_Success(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/contacts/c-123",
 		JSONBody: `{"firstName":"Jane"}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	stdout, stderr, err := cmdtest.Run(t, "contact", newCmd, handler, "contact", "update", "c-123", "--body", `{"firstName":"Jane"}`)

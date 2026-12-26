@@ -32,7 +32,7 @@ func newProbeCmd(f *factory.Factory) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			var raw map[string]interface{}
+			var raw map[string]any
 			if err := json.Unmarshal(resp.Body, &raw); err != nil {
 				return fmt.Errorf("parsing response: %w", err)
 			}
@@ -44,7 +44,7 @@ func newProbeCmd(f *factory.Factory) *cobra.Command {
 
 func TestRun_RootLevelCommand(t *testing.T) {
 	stdout, stderr, err := Run(t, "", newProbeCmd,
-		OK(t, "GET", "/v1/probe/P-1", map[string]interface{}{"success": true, "name": "Widget"}),
+		OK(t, "GET", "/v1/probe/P-1", map[string]any{"success": true, "name": "Widget"}),
 		"probe", "P-1")
 	require.NoError(t, err)
 	assert.Contains(t, stdout, "Widget")
@@ -53,7 +53,7 @@ func TestRun_RootLevelCommand(t *testing.T) {
 
 func TestRun_UnderParentGroup(t *testing.T) {
 	stdout, _, err := Run(t, "thing", newProbeCmd,
-		OK(t, "GET", "/v1/probe/P-2", map[string]interface{}{"success": true, "name": "Gadget"}),
+		OK(t, "GET", "/v1/probe/P-2", map[string]any{"success": true, "name": "Gadget"}),
 		"thing", "probe", "P-2")
 	require.NoError(t, err)
 	assert.Contains(t, stdout, "Gadget")
@@ -61,7 +61,7 @@ func TestRun_UnderParentGroup(t *testing.T) {
 
 func TestRun_PersistentFlagsWired(t *testing.T) {
 	stdout, _, err := Run(t, "", newProbeCmd,
-		OK(t, "", "", map[string]interface{}{"success": true, "name": "Widget"}),
+		OK(t, "", "", map[string]any{"success": true, "name": "Widget"}),
 		"probe", "P-1", "--json")
 	require.NoError(t, err)
 	assert.Contains(t, stdout, `"name": "Widget"`, "--json must reach output.FromCmd through the stub root")
@@ -94,7 +94,7 @@ func TestRun_NilHandlerForValidationTests(t *testing.T) {
 
 func TestStatus_ExplicitCode(t *testing.T) {
 	_, _, err := Run(t, "", newProbeCmd,
-		Status(t, "GET", "/v1/probe/P-9", 404, map[string]interface{}{"message": "not found"}),
+		Status(t, "GET", "/v1/probe/P-9", 404, map[string]any{"message": "not found"}),
 		"probe", "P-9")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "404")
@@ -104,8 +104,8 @@ func TestRoute_DispatchesByPath(t *testing.T) {
 	// Two endpoints registered; the probe command hits /v1/probe/P-1 and must be
 	// routed to THAT handler (proving Route dispatches by path, not first-match).
 	routes := map[string]http.HandlerFunc{
-		"/v1/probe/P-1": OK(t, "GET", "/v1/probe/P-1", map[string]interface{}{"success": true, "name": "Widget"}),
-		"/v1/probe/P-2": OK(t, "GET", "/v1/probe/P-2", map[string]interface{}{"success": true, "name": "Gadget"}),
+		"/v1/probe/P-1": OK(t, "GET", "/v1/probe/P-1", map[string]any{"success": true, "name": "Widget"}),
+		"/v1/probe/P-2": OK(t, "GET", "/v1/probe/P-2", map[string]any{"success": true, "name": "Gadget"}),
 	}
 	stdout, _, err := Run(t, "", newProbeCmd, Route(t, routes), "probe", "P-1")
 	require.NoError(t, err)
@@ -122,7 +122,7 @@ func TestExpect_AssertsRequestAndResponds(t *testing.T) {
 		Query:    map[string]string{"async": "true"},
 		Headers:  map[string]string{"Content-Type": "application/json"},
 		JSONBody: `{"existingAccountNumber":"A001"}`,
-		Respond:  map[string]interface{}{"success": true, "orderNumber": "O-1"},
+		Respond:  map[string]any{"success": true, "orderNumber": "O-1"},
 	}.Handler(t)
 
 	req := httptest.NewRequest("POST", "/v1/orders?async=true", strings.NewReader(`{"existingAccountNumber":"A001"}`))
@@ -138,7 +138,7 @@ func TestRun_WithExpect(t *testing.T) {
 	// Expect plugs into Run like any handler; the reached-guard passes because
 	// the probe command makes the GET.
 	stdout, _, err := Run(t, "", newProbeCmd,
-		Expect{Method: "GET", Path: "/v1/probe/P-1", Respond: map[string]interface{}{"success": true, "name": "Widget"}}.Handler(t),
+		Expect{Method: "GET", Path: "/v1/probe/P-1", Respond: map[string]any{"success": true, "name": "Widget"}}.Handler(t),
 		"probe", "P-1")
 	require.NoError(t, err)
 	assert.Contains(t, stdout, "Widget")
@@ -153,8 +153,8 @@ func TestLoadFixture(t *testing.T) {
 
 func TestSequence_DispatchesInOrderAndRepeatsLast(t *testing.T) {
 	h := Sequence(
-		OK(t, "", "", map[string]interface{}{"n": 1}),
-		OK(t, "", "", map[string]interface{}{"n": 2}),
+		OK(t, "", "", map[string]any{"n": 1}),
+		OK(t, "", "", map[string]any{"n": 2}),
 	)
 	// Three requests over two handlers: 1, 2, then the last repeats.
 	for _, want := range []string{`"n":1`, `"n":2`, `"n":2`} {
@@ -167,13 +167,13 @@ func TestSequence_DispatchesInOrderAndRepeatsLast(t *testing.T) {
 
 func TestZOQLPages_ServesQueryThenQueryMore(t *testing.T) {
 	h := ZOQLPages(t,
-		[]map[string]interface{}{{"Id": "001"}},
-		[]map[string]interface{}{{"Id": "002"}},
+		[]map[string]any{{"Id": "001"}},
+		[]map[string]any{{"Id": "002"}},
 	)
 
 	rec := httptest.NewRecorder()
 	h(rec, httptest.NewRequest("POST", "/v1/action/query", strings.NewReader(`{"queryString":"SELECT Id FROM Account"}`)))
-	var page1 map[string]interface{}
+	var page1 map[string]any
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &page1))
 	assert.Equal(t, false, page1["done"], "page 1 must be done:false")
 	locator, _ := page1["queryLocator"].(string)
@@ -182,7 +182,7 @@ func TestZOQLPages_ServesQueryThenQueryMore(t *testing.T) {
 	rec = httptest.NewRecorder()
 	h(rec, httptest.NewRequest("POST", "/v1/action/queryMore",
 		strings.NewReader(fmt.Sprintf(`{"queryLocator":%q}`, locator))))
-	var page2 map[string]interface{}
+	var page2 map[string]any
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &page2))
 	assert.Equal(t, true, page2["done"], "page 2 must be done:true")
 	assert.Contains(t, rec.Body.String(), "002")

@@ -13,17 +13,17 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestAccountGet_Detail(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]interface{}{
-		"basicInfo": map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]any{
+		"basicInfo": map[string]any{
 			"id": "id-1", "name": "Acme Corp", "accountNumber": "A001",
 			"status": "Active",
 			"crmId":  "CRM-0042", "salesRep": "Rep Fixture", "batch": "Batch42",
 		},
-		"billingAndPayment": map[string]interface{}{
+		"billingAndPayment": map[string]any{
 			"autoPay": true, "billCycleDay": 1, "currency": "USD",
 			"paymentTerm": "Net 45",
 		},
-		"metrics": map[string]interface{}{
+		"metrics": map[string]any{
 			// Numeric so GetMoney's float -> %.2f contract is actually exercised:
 			// a string would pass straight through and never bite a
 			// GetMoney -> GetDecimal regression.
@@ -55,10 +55,10 @@ func TestAccountGet_CurrencyFallsBackToMetrics(t *testing.T) {
 	// F-18: currency placement varies. When billingAndPayment carries no currency,
 	// fall back to metrics so the Currency row isn't blank (a real account has it
 	// in both billingAndPayment and metrics; verified by live probe).
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]interface{}{
-		"basicInfo":         map[string]interface{}{"name": "Acme", "status": "Active"},
-		"billingAndPayment": map[string]interface{}{"autoPay": true}, // no currency here
-		"metrics":           map[string]interface{}{"balance": 0.0, "currency": "JPY"},
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]any{
+		"basicInfo":         map[string]any{"name": "Acme", "status": "Active"},
+		"billingAndPayment": map[string]any{"autoPay": true}, // no currency here
+		"metrics":           map[string]any{"balance": 0.0, "currency": "JPY"},
 		"success":           true,
 	})
 
@@ -70,9 +70,9 @@ func TestAccountGet_CurrencyFallsBackToMetrics(t *testing.T) {
 func TestAccountGet_TypeMismatchRendersEmpty(t *testing.T) {
 	// GetInt silently drops a type-mismatched value (the helper contract): a
 	// string billCycleDay must render an EMPTY Bill Cycle Day, not the raw string.
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]interface{}{
-		"basicInfo":         map[string]interface{}{"name": "Acme"},
-		"billingAndPayment": map[string]interface{}{"billCycleDay": "7"}, // string, not int
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]any{
+		"basicInfo":         map[string]any{"name": "Acme"},
+		"billingAndPayment": map[string]any{"billCycleDay": "7"}, // string, not int
 		"success":           true,
 	})
 
@@ -86,12 +86,12 @@ func TestAccountGet_JSON(t *testing.T) {
 	// --json is a raw passthrough, so feed the REAL nested envelope (the same
 	// shape the detail view unwraps) and assert the nested keys survive verbatim.
 	// A flat {id,name} fixture never reflects what `account get --json` emits.
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]interface{}{
-		"basicInfo": map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001", map[string]any{
+		"basicInfo": map[string]any{
 			"id": "id-1", "name": "Acme Corp", "accountNumber": "A001",
 		},
-		"billingAndPayment": map[string]interface{}{"currency": "USD"},
-		"metrics":           map[string]interface{}{"balance": 1234.5},
+		"billingAndPayment": map[string]any{"currency": "USD"},
+		"metrics":           map[string]any{"balance": 1234.5},
 		"success":           true,
 	})
 

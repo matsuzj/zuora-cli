@@ -49,13 +49,13 @@ func runRevert(cmd *cobra.Command, f *factory.Factory, orderNumber, body string)
 		Method: "POST",
 		Path:   fmt.Sprintf("/v1/orders/%s/revert", url.PathEscape(orderNumber)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Order Number", Value: cmdutil.GetString(raw, "orderNumber")},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Order %s reverted.\n", orderNumber)
 		},
 	})

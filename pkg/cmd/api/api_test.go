@@ -16,7 +16,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdAPI(f) }
 
 func TestAPI_GET(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/accounts", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/accounts", map[string]any{
 		"accounts": []map[string]string{{"name": "Test"}},
 	})
 
@@ -57,7 +57,7 @@ func TestAPI_POST_WithFileBody(t *testing.T) {
 	tmpFile := filepath.Join(t.TempDir(), "body.json")
 	require.NoError(t, os.WriteFile(tmpFile, []byte(`{"name":"from-file"}`), 0600))
 
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{"ok": true})
+	handler := cmdtest.OK(t, "", "", map[string]any{"ok": true})
 
 	stdout, _, err := cmdtest.Run(t, "", newCmd, handler, "api", "-X", "POST", "/v1/orders", "--body", "@"+tmpFile)
 	require.NoError(t, err)
@@ -76,7 +76,7 @@ func TestAPI_CustomHeaders(t *testing.T) {
 }
 
 func TestAPI_JQFilter(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
 		"data": []map[string]string{
 			{"name": "Account1"},
 			{"name": "Account2"},
@@ -90,9 +90,9 @@ func TestAPI_JQFilter(t *testing.T) {
 }
 
 func TestAPI_ErrorResponse(t *testing.T) {
-	handler := cmdtest.Status(t, "", "/v1/bad", 400, map[string]interface{}{
+	handler := cmdtest.Status(t, "", "/v1/bad", 400, map[string]any{
 		"success": false,
-		"reasons": []map[string]interface{}{
+		"reasons": []map[string]any{
 			{"code": "INVALID", "message": "bad request"},
 		},
 	})

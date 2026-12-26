@@ -19,15 +19,15 @@ func TestMaskSecrets(t *testing.T) {
 		}`)
 		out := maskSecrets(in)
 
-		var m map[string]interface{}
+		var m map[string]any
 		require.NoError(t, json.Unmarshal(out, &m))
 		assert.Equal(t, "A-001", m["accountNumber"], "a non-secret identifier must NOT be masked")
-		cc := m["creditCard"].(map[string]interface{})
+		cc := m["creditCard"].(map[string]any)
 		assert.Equal(t, redactedValue, cc["cardNumber"])
 		assert.Equal(t, redactedValue, cc["cardSecurityCode"])
 		assert.Equal(t, redactedValue, m["password"])
-		arr := m["items"].([]interface{})
-		assert.Equal(t, redactedValue, arr[0].(map[string]interface{})["token"], "a secret inside an array must be redacted")
+		arr := m["items"].([]any)
+		assert.Equal(t, redactedValue, arr[0].(map[string]any)["token"], "a secret inside an array must be redacted")
 
 		// The raw secret values must not survive ANYWHERE in the serialized output.
 		s := string(out)

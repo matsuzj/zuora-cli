@@ -151,9 +151,9 @@ func TestClient_UnparseablePath_ErrorsGracefully(t *testing.T) {
 func TestClient_APIError_V1Format(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(400)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": false,
-			"reasons": []map[string]interface{}{
+			"reasons": []map[string]any{
 				{"code": 53100020, "message": "The account key 'XXX' is invalid."},
 			},
 		})
@@ -174,7 +174,7 @@ func TestClient_APIError_V1Format(t *testing.T) {
 func TestClient_APIError_V2Format(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"error": map[string]string{
 				"code":    "NOT_FOUND",
 				"message": "Resource not found",
@@ -705,7 +705,7 @@ func TestClient_Pagination(t *testing.T) {
 	page := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		page++
-		resp := map[string]interface{}{
+		resp := map[string]any{
 			"data": []map[string]string{{"id": fmt.Sprintf("item-%d", page)}},
 		}
 		if page < 3 {

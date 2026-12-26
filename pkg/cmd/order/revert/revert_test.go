@@ -19,7 +19,7 @@ func TestOrderRevert_Success(t *testing.T) {
 		Method:   "POST",
 		Path:     "/v1/orders/O-00000001/revert",
 		JSONBody: `{"orderDate":"2026-01-01"}`,
-		Respond: map[string]interface{}{
+		Respond: map[string]any{
 			"success":     true,
 			"orderNumber": "O-00000001",
 		},

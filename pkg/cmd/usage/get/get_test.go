@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestUsageGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/object/usage/2c92a0f96bd", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/object/usage/2c92a0f96bd", map[string]any{
 		"Id":             "2c92a0f96bd",
 		"AccountId":      "acc123",
 		"Quantity":       10,

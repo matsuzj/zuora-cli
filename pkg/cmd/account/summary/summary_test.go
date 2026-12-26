@@ -13,17 +13,17 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdSummary(f) }
 
 func TestAccountSummary_Detail(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/summary", map[string]interface{}{
-		"basicInfo": map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/summary", map[string]any{
+		"basicInfo": map[string]any{
 			"id": "id-1", "name": "Acme Corp", "accountNumber": "A001",
 			"status": "Active", "balance": 100.0, "currency": "USD",
-			"defaultPaymentMethod": map[string]interface{}{
+			"defaultPaymentMethod": map[string]any{
 				"paymentMethodType": "CreditCardFixture", "id": "pm-777",
 			},
 		},
-		"subscriptions": []interface{}{map[string]string{"id": "sub-1"}},
-		"invoices":      []interface{}{map[string]string{"id": "inv-1"}, map[string]string{"id": "inv-2"}},
-		"payments":      []interface{}{map[string]string{"id": "p-1"}, map[string]string{"id": "p-2"}, map[string]string{"id": "p-3"}},
+		"subscriptions": []any{map[string]string{"id": "sub-1"}},
+		"invoices":      []any{map[string]string{"id": "inv-1"}, map[string]string{"id": "inv-2"}},
+		"payments":      []any{map[string]string{"id": "p-1"}, map[string]string{"id": "p-2"}, map[string]string{"id": "p-3"}},
 	})
 
 	stdout, _, err := cmdtest.Run(t, "account", newCmd, handler, "account", "summary", "A001")

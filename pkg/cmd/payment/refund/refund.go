@@ -55,7 +55,7 @@ func runRefund(cmd *cobra.Command, opts *refundOptions, paymentID string) error 
 		Method: "POST",
 		Path:   fmt.Sprintf("/v1/payments/%s/refunds", url.PathEscape(paymentID)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				// The Refunds response field is "number" (matching payment
@@ -67,7 +67,7 @@ func runRefund(cmd *cobra.Command, opts *refundOptions, paymentID string) error 
 				{Key: "Success", Value: cmdutil.GetBool(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if id := cmdutil.GetString(raw, "id"); id != "" {
 				return fmt.Sprintf("Refund %s created for payment %s.\n", id, paymentID)
 			}

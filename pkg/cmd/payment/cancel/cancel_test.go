@@ -18,7 +18,7 @@ func TestPaymentCancel_Success(t *testing.T) {
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "PUT", r.Method)
 		assert.Equal(t, "/v1/payments/pay-001/cancel", r.URL.Path)
-		cmdtest.OK(t, "", "", map[string]interface{}{
+		cmdtest.OK(t, "", "", map[string]any{
 			"id":      "pay-001",
 			"number":  "P-00000001", // real Payments field is "number" (see payment/get); "paymentNumber" never existed
 			"amount":  100.00,
@@ -58,7 +58,7 @@ func TestPaymentCancel_SendsEmptyJSONBody(t *testing.T) {
 		b, err := io.ReadAll(r.Body)
 		require.NoError(t, err)
 		assert.Equal(t, "{}", string(b))
-		cmdtest.OK(t, "", "", map[string]interface{}{"id": "pay-001", "status": "Canceled", "success": true})(w, r)
+		cmdtest.OK(t, "", "", map[string]any{"id": "pay-001", "status": "Canceled", "success": true})(w, r)
 	}
 
 	_, _, err := cmdtest.Run(t, "payment", newCmd, handler, "payment", "cancel", "pay-001", "--confirm")

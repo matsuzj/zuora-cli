@@ -18,10 +18,10 @@ func TestSubscriptionPreviewChange_Success(t *testing.T) {
 		Method:   "POST",
 		Path:     "/v1/subscriptions/SUB-001/preview",
 		JSONBody: `{"update":[]}`,
-		Respond: map[string]interface{}{
+		Respond: map[string]any{
 			"success":      true,
 			"amount":       67.89,
-			"invoiceItems": []interface{}{},
+			"invoiceItems": []any{},
 		},
 	}.Handler(t)
 

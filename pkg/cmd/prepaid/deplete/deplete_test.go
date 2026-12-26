@@ -20,12 +20,12 @@ func TestPrepaidDeplete_Success(t *testing.T) {
 		assert.Equal(t, "/v1/prepaid-balance-funds/deplete", r.URL.Path)
 		assert.Equal(t, "application/json", r.Header.Get("Content-Type"))
 
-		var body map[string]interface{}
+		var body map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
 		assert.Equal(t, "USD", body["currency"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 		})
 	})

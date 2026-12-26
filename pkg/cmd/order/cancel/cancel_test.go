@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdCancel(f) }
 
 func TestOrderCancel_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "PUT", "/v1/orders/O-00000001/cancel", map[string]interface{}{
+	handler := cmdtest.OK(t, "PUT", "/v1/orders/O-00000001/cancel", map[string]any{
 		"success":     true,
 		"orderNumber": "O-00000001",
 		"status":      "Cancelled",

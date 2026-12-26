@@ -47,13 +47,13 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 		Method: "POST",
 		Path:   "/v1/fulfillment-items",
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: firstItemID(raw)},
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			if itemID := firstItemID(raw); itemID != "" {
 				return fmt.Sprintf("Fulfillment item %s created.\n", itemID)
 			}
@@ -66,9 +66,9 @@ func runCreate(cmd *cobra.Command, opts *createOptions) error {
 // POST /v1/fulfillment-items is the BULK create endpoint: created item ids are
 // returned under a top-level "fulfillmentItems" array, not a flat top-level
 // "id". "success" is top-level.
-func firstItemID(raw map[string]interface{}) string {
-	if arr, ok := raw["fulfillmentItems"].([]interface{}); ok && len(arr) > 0 {
-		if first, ok := arr[0].(map[string]interface{}); ok {
+func firstItemID(raw map[string]any) string {
+	if arr, ok := raw["fulfillmentItems"].([]any); ok && len(arr) > 0 {
+		if first, ok := arr[0].(map[string]any); ok {
 			return cmdutil.GetString(first, "id")
 		}
 	}

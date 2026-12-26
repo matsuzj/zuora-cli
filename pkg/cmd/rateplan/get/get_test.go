@@ -15,7 +15,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestRatePlanGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/rateplans/402880e123", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/rateplans/402880e123", map[string]any{
 		"id":           "402880e123",
 		"ratePlanName": "Monthly Plan",
 		"productId":    "prod-001",
@@ -44,7 +44,7 @@ func TestRatePlanGet_PathEscape(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/v1/rateplans/a%2Fb", r.URL.RawPath)
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"id": "a/b"})
+		json.NewEncoder(w).Encode(map[string]any{"id": "a/b"})
 	})
 
 	_, _, err := cmdtest.Run(t, "rateplan", newCmd, handler, "rateplan", "get", "a/b")

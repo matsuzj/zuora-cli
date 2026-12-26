@@ -41,7 +41,7 @@ func TestUsageUpload_Success(t *testing.T) {
 		assert.Contains(t, string(data), "ACCOUNT_ID")
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success":           true,
 			"checkImportStatus": "https://rest.zuora.com/v1/usage/123/status",
 		})
@@ -79,7 +79,7 @@ func TestUsagePostAlias_Deprecated(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/v1/usage", r.URL.Path)
 		w.WriteHeader(200)
-		_ = json.NewEncoder(w).Encode(map[string]interface{}{"success": true})
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": true})
 	})
 
 	stdout, stderr, err := cmdtest.Run(t, "usage", newCmd, handler, "usage", "post", "--file", csvFile)

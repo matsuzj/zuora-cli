@@ -18,7 +18,7 @@ func TestSubscriptionUpdateCustomFields_Success(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/subscriptions/A-S001/versions/1/customFields",
 		JSONBody: `{"cf_MyField__c":"value"}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	stdout, stderr, err := cmdtest.Run(t, "subscription", newCmd, handler, "subscription", "update-custom-fields", "A-S001", "1", "--body", `{"cf_MyField__c":"value"}`)

@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestDebitMemoGet_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/debitmemos/dm-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/debitmemos/dm-001", map[string]any{
 		"id":            "dm-001",
 		"number":        "DM00001",
 		"debitMemoDate": "2026-01-15",
@@ -53,7 +53,7 @@ func TestDebitMemoGet_Success(t *testing.T) {
 }
 
 func TestDebitMemoGet_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
 		"id":      "dm-001",
 		"number":  "DM00001",
 		"success": true,

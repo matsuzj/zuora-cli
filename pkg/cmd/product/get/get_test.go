@@ -18,7 +18,7 @@ func TestProductGet_Success(t *testing.T) {
 	// Doc-verified (#435): the operation is POST, the response is the product
 	// object at top level with camelCase keys (startDate/endDate — the old
 	// snake_case keys never existed) and no top-level description.
-	handler := cmdtest.OK(t, "POST", "/commerce/products/PROD-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/commerce/products/PROD-001", map[string]any{
 		"id":        "prod-001",
 		"name":      "My Product",
 		"sku":       "SKU-001",
@@ -42,7 +42,7 @@ func TestProductGet_Success(t *testing.T) {
 // the POST-that-is-a-read retrieve operation (#435): without the
 // ^commerce/products/[^/]+$ pattern, --read-only would block a pure read.
 func TestProductGet_AllowedInReadOnlyMode(t *testing.T) {
-	handler := cmdtest.OK(t, "POST", "/commerce/products/PROD-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "POST", "/commerce/products/PROD-001", map[string]any{
 		"id": "prod-001", "name": "RO Product",
 	})
 
@@ -55,7 +55,7 @@ func TestProductGet_PathEscape(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/commerce/products/a%2Fb", r.URL.RawPath)
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"id": "a/b"})
+		json.NewEncoder(w).Encode(map[string]any{"id": "a/b"})
 	})
 
 	_, _, err := cmdtest.Run(t, "product", newCmd, handler, "product", "get", "a/b")

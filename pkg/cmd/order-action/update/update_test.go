@@ -21,12 +21,12 @@ func TestOrderActionUpdate_Success(t *testing.T) {
 		assert.Equal(t, "/v1/orderActions/OA-123", r.URL.Path)
 
 		bodyBytes, _ := io.ReadAll(r.Body)
-		var reqBody map[string]interface{}
+		var reqBody map[string]any
 		require.NoError(t, json.Unmarshal(bodyBytes, &reqBody))
 		assert.Equal(t, "Active", reqBody["status"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 		})
 	})

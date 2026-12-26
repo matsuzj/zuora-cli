@@ -27,9 +27,9 @@ func TestSubscriptionMetrics_Table(t *testing.T) {
 		assert.Equal(t, "/v1/subscriptions/subscription-metrics", r.URL.Path)
 		assert.Equal(t, []string{"A-S001", "A-S002"}, r.URL.Query()["subscriptionNumbers[]"])
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"subscriptionMetrics": []map[string]interface{}{
+			"subscriptionMetrics": []map[string]any{
 				{"subscriptionNumber": "A-S001", "contractedMrr": 100.0, "asOfDayGrossMrr": 100.0, "asOfDayNetMrr": 100.0, "totalContractedValue": 1200.0, "netTotalContractedValue": 1200.0},
 				{"subscriptionNumber": "A-S002", "contractedMrr": 50.0, "asOfDayGrossMrr": 50.0, "asOfDayNetMrr": 50.0, "totalContractedValue": 600.0, "netTotalContractedValue": 600.0},
 			},

@@ -85,8 +85,8 @@ func newCmd(spec listcmd.Spec) func(*factory.Factory) *cobra.Command {
 }
 
 func TestList_TableCellsAndMoneyZeroValue(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos": []map[string]any{
 			{"id": "m-1", "amount": 100.0, "status": "Posted"},
 			{"id": "m-2", "status": nil}, // amount absent, status null
 		},
@@ -110,8 +110,8 @@ func TestList_MoneyCellNonFloatPassthrough(t *testing.T) {
 	// NOT coerced to two decimals (a known divergence from a strict money
 	// contract; see #352/F-29). Pin it so any change to the Money-cell rule is a
 	// visible, reviewed edit rather than a silent display change.
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos": []map[string]any{
 			{"id": "s-1", "amount": "100.5", "status": "Posted"}, // string money
 			{"id": "f-1", "amount": 1000.0, "status": "Posted"},  // float64 money
 		},
@@ -201,8 +201,8 @@ func TestList_ParseError(t *testing.T) {
 }
 
 func TestList_JSONPassthroughNoHint(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos":    []map[string]interface{}{{"id": "m-1"}},
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos":    []map[string]any{{"id": "m-1"}},
 		"nextPage": "https://api.example.com/v1/memos?page=2",
 	})
 
@@ -215,8 +215,8 @@ func TestList_JSONPassthroughNoHint(t *testing.T) {
 }
 
 func TestList_HintPageStyleReconstructsCommand(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos":    []map[string]interface{}{{"id": "m-1"}},
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos":    []map[string]any{{"id": "m-1"}},
 		"nextPage": "https://api.example.com/v1/memos?page=3&pageSize=5",
 	})
 
@@ -230,8 +230,8 @@ func TestList_HintPageStyleReconstructsCommand(t *testing.T) {
 
 func TestList_HintCursorStyleQuotesAndDefaults(t *testing.T) {
 	spec := cursorSpec()
-	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]interface{}{
-		"data":     []map[string]interface{}{{"id": "a-1"}},
+	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]any{
+		"data":     []map[string]any{{"id": "a-1"}},
 		"nextPage": "cursor with spaces",
 	})
 
@@ -245,8 +245,8 @@ func TestList_HintCursorStyleQuotesAndDefaults(t *testing.T) {
 
 func TestList_HintShellSafeQuoting(t *testing.T) {
 	spec := cursorSpec()
-	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]interface{}{
-		"data":     []map[string]interface{}{{"id": "a-1"}},
+	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]any{
+		"data":     []map[string]any{{"id": "a-1"}},
 		"nextPage": "pre$TOKEN`cmd`'q'",
 	})
 
@@ -260,8 +260,8 @@ func TestList_HintShellSafeQuoting(t *testing.T) {
 
 func TestList_HintPositionalArgsAndNonDefaultInt(t *testing.T) {
 	spec := cursorSpec()
-	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]interface{}{
-		"data":     []map[string]interface{}{{"id": "a-1"}},
+	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]any{
+		"data":     []map[string]any{{"id": "a-1"}},
 		"nextPage": "tok-1",
 	})
 
@@ -286,8 +286,8 @@ func TestList_HintBoolFlag(t *testing.T) {
 		{"explicit false", []string{"demo", "list", "--pending=false"}, "  zr demo list --page 2\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-				"memos":    []map[string]interface{}{{"id": "m-1"}},
+			handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+				"memos":    []map[string]any{{"id": "m-1"}},
 				"nextPage": "https://api.example.com/v1/memos?page=2",
 			})
 
@@ -299,8 +299,8 @@ func TestList_HintBoolFlag(t *testing.T) {
 }
 
 func TestList_HintFallbackWhenPageMissing(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos":    []map[string]interface{}{{"id": "m-1"}},
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos":    []map[string]any{{"id": "m-1"}},
 		"nextPage": "https://api.example.com/v1/memos", // no page param to extract
 	})
 
@@ -312,8 +312,8 @@ func TestList_HintFallbackWhenPageMissing(t *testing.T) {
 }
 
 func TestList_NoHintWithoutNextPage(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos": []map[string]interface{}{{"id": "m-1"}},
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos": []map[string]any{{"id": "m-1"}},
 	})
 
 	_, stderr, err := cmdtest.Run(t, "demo", newCmd(memoSpec()), handler, "demo", "list")
@@ -323,8 +323,8 @@ func TestList_NoHintWithoutNextPage(t *testing.T) {
 }
 
 func TestList_JQAndTemplateSuppressHint(t *testing.T) {
-	body := map[string]interface{}{
-		"memos":    []map[string]interface{}{{"id": "m-1"}},
+	body := map[string]any{
+		"memos":    []map[string]any{{"id": "m-1"}},
 		"nextPage": "https://api.example.com/v1/memos?page=2",
 	}
 
@@ -347,8 +347,8 @@ func TestList_JQAndTemplateSuppressHint(t *testing.T) {
 func TestList_ItemsKeyNotArrayErrors(t *testing.T) {
 	// The hand-written typed structs error on a non-array items key; a silent
 	// empty table would hide a response-shape change.
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos": map[string]interface{}{"unexpected": "object"},
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos": map[string]any{"unexpected": "object"},
 	})
 
 	_, _, err := cmdtest.Run(t, "demo", newCmd(memoSpec()), handler, "demo", "list")
@@ -361,7 +361,7 @@ func TestList_AbsentItemsKeyRendersZeroRows(t *testing.T) {
 	// An absent items key matches the typed-struct zero slice: zero rows. Since
 	// #453 ④ this renders the empty-state notice on stderr with an empty stdout
 	// (no bare header box), and still emits no "More results available" hint.
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{})
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{})
 
 	stdout, stderr, err := cmdtest.Run(t, "demo", newCmd(memoSpec()), handler, "demo", "list")
 	require.NoError(t, err)
@@ -398,8 +398,8 @@ func TestList_HintStripsControlCharacters(t *testing.T) {
 	// nextPage values must not smuggle terminal escape sequences into the
 	// reconstructed command (same CWE-150 posture as the table renderer).
 	spec := cursorSpec()
-	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]interface{}{
-		"data":     []map[string]interface{}{{"id": "a-1"}},
+	handler := cmdtest.OK(t, "GET", "/object-query/demo", map[string]any{
+		"data":     []map[string]any{{"id": "a-1"}},
 		"nextPage": "tok\x1b[31mred\x1b[0m\nnext",
 	})
 
@@ -511,9 +511,9 @@ func TestList_NonStringNextPageEmitsNoHintAndNoPanic(t *testing.T) {
 	// The pagination hint reads nextPage via a `.(string)` assertion. A nextPage
 	// delivered as a non-string (number / object / bool) must fail that assertion
 	// to "" → no hint is emitted, and the command must not panic on the shape.
-	for _, np := range []interface{}{12345, map[string]interface{}{"url": "x"}, true} {
-		handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-			"memos":    []map[string]interface{}{{"id": "m-1"}},
+	for _, np := range []any{12345, map[string]any{"url": "x"}, true} {
+		handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+			"memos":    []map[string]any{{"id": "m-1"}},
 			"nextPage": np,
 		})
 
@@ -529,8 +529,8 @@ func TestList_CSVSanitizesMaliciousCells(t *testing.T) {
 	// --csv must route through PrintCSV's sanitizer — a spreadsheet-formula
 	// trigger gets a leading quote, and ANSI escape / BiDi-override characters
 	// are stripped. Proves the sanitizer isn't bypassed on the real render path.
-	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]interface{}{
-		"memos": []map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/memos", map[string]any{
+		"memos": []map[string]any{
 			{"id": "=cmd()", "amount": 1.0, "status": "Active\x1b[31m\u202eevil"},
 		},
 	})

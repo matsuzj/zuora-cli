@@ -20,12 +20,12 @@ func TestOrderCreateAsync_Success(t *testing.T) {
 		assert.Equal(t, "/v1/async/orders", r.URL.Path)
 		assert.Equal(t, "application/json", r.Header.Get("Content-Type"))
 
-		var sent map[string]interface{}
+		var sent map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&sent))
 		assert.Equal(t, "A001", sent["existingAccountNumber"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 			"jobId":   "job-12345",
 		})

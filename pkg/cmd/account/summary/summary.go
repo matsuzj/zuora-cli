@@ -41,13 +41,13 @@ func runSummary(cmd *cobra.Command, f *factory.Factory, key string) error {
 
 	fmtOpts := output.FromCmd(cmd)
 
-	var raw map[string]interface{}
+	var raw map[string]any
 	if err := json.Unmarshal(resp.Body, &raw); err != nil {
 		return fmt.Errorf("parsing response: %w", err)
 	}
 
 	// Extract basic info from nested structure
-	basicInfo, _ := raw["basicInfo"].(map[string]interface{})
+	basicInfo, _ := raw["basicInfo"].(map[string]any)
 	if basicInfo == nil {
 		basicInfo = raw
 	}
@@ -63,17 +63,17 @@ func runSummary(cmd *cobra.Command, f *factory.Factory, key string) error {
 	}
 
 	// Add subscription/invoice counts if available
-	if subs, ok := raw["subscriptions"].([]interface{}); ok {
+	if subs, ok := raw["subscriptions"].([]any); ok {
 		fields = append(fields, output.DetailField{
 			Key: "Subscriptions", Value: fmt.Sprintf("%d", len(subs)),
 		})
 	}
-	if invs, ok := raw["invoices"].([]interface{}); ok {
+	if invs, ok := raw["invoices"].([]any); ok {
 		fields = append(fields, output.DetailField{
 			Key: "Invoices", Value: fmt.Sprintf("%d", len(invs)),
 		})
 	}
-	if pmts, ok := raw["payments"].([]interface{}); ok {
+	if pmts, ok := raw["payments"].([]any); ok {
 		fields = append(fields, output.DetailField{
 			Key: "Payments", Value: fmt.Sprintf("%d", len(pmts)),
 		})
@@ -82,8 +82,8 @@ func runSummary(cmd *cobra.Command, f *factory.Factory, key string) error {
 	return output.RenderDetail(f.IOStreams, resp.Body, fmtOpts, fields)
 }
 
-func getPaymentMethodSummary(basicInfo map[string]interface{}) string {
-	pm, ok := basicInfo["defaultPaymentMethod"].(map[string]interface{})
+func getPaymentMethodSummary(basicInfo map[string]any) string {
+	pm, ok := basicInfo["defaultPaymentMethod"].(map[string]any)
 	if !ok || pm == nil {
 		return ""
 	}

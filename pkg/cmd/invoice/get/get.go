@@ -31,7 +31,7 @@ func runGet(cmd *cobra.Command, f *factory.Factory, invoiceID string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/invoices/%s", url.PathEscape(invoiceID)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// GET /v1/invoices/{id} returns a FLAT object (no "invoice" wrapper —
 			// verified against a live invoice). id/invoiceNumber/dates/status/
 			// accountId are STRINGS → GetString; only amount/balance are numeric →

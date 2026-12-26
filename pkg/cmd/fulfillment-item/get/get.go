@@ -31,7 +31,7 @@ func runGet(cmd *cobra.Command, f *factory.Factory, itemID string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "GET",
 		Path:   fmt.Sprintf("/v1/fulfillment-items/%s", url.PathEscape(itemID)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			// GET /v1/fulfillment-items/{id} wraps the item under a top-level
 			// "fulfillmentItem" object (same wrapper class as fulfillment/ramp/
 			// order-line-item get, fixed in #56). The documented fields are
@@ -39,7 +39,7 @@ func runGet(cmd *cobra.Command, f *factory.Factory, itemID string) error {
 			// "fulfillmentKey"/"quantity" this command read before, which the old
 			// flat fixture masked (every field rendered empty live). Fall back to
 			// the top level so an unwrapped response still renders.
-			item, _ := raw["fulfillmentItem"].(map[string]interface{})
+			item, _ := raw["fulfillmentItem"].(map[string]any)
 			if item == nil {
 				item = raw
 			}

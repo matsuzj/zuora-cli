@@ -37,10 +37,10 @@ func prettyJSON(data []byte) (string, error) {
 // json.Number for all numbers, so large integers (e.g. Zuora's 19-digit IDs)
 // and high-precision amounts are not silently rounded by float64. gojq accepts
 // json.Number natively and promotes oversized integers to *big.Int.
-func decodeJSONPreservingNumbers(data []byte) (interface{}, error) {
+func decodeJSONPreservingNumbers(data []byte) (any, error) {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
-	var v interface{}
+	var v any
 	if err := dec.Decode(&v); err != nil {
 		return nil, err
 	}

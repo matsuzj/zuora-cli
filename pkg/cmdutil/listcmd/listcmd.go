@@ -239,12 +239,12 @@ func run(cmd *cobra.Command, f *factory.Factory, spec Spec, posArgs []string, st
 
 	fmtOpts := output.FromCmd(cmd)
 
-	var envelope map[string]interface{}
+	var envelope map[string]any
 	if err := json.Unmarshal(resp.Body, &envelope); err != nil {
 		return fmt.Errorf("parsing response: %w", err)
 	}
 
-	rawItems, ok := envelope[spec.ItemsKey].([]interface{})
+	rawItems, ok := envelope[spec.ItemsKey].([]any)
 	if !ok && envelope[spec.ItemsKey] != nil {
 		// The hand-written commands' typed structs error on a non-array items
 		// key; a silent empty table would hide a response-shape change.
@@ -252,7 +252,7 @@ func run(cmd *cobra.Command, f *factory.Factory, spec Spec, posArgs []string, st
 	}
 	rows := make([][]string, len(rawItems))
 	for i, ri := range rawItems {
-		item, _ := ri.(map[string]interface{})
+		item, _ := ri.(map[string]any)
 		row := make([]string, len(spec.Columns))
 		for j, col := range spec.Columns {
 			row[j] = cell(item, col)
@@ -280,7 +280,7 @@ func run(cmd *cobra.Command, f *factory.Factory, spec Spec, posArgs []string, st
 // cell extracts one display cell from an item. Money columns preserve the
 // migrated commands' typed-struct semantics: float64 → %.2f, absent/null →
 // "0.00" (the struct zero value), anything else → %v.
-func cell(item map[string]interface{}, col ColumnSpec) string {
+func cell(item map[string]any, col ColumnSpec) string {
 	if item == nil {
 		if col.Money {
 			return "0.00"

@@ -22,7 +22,7 @@ func TestMeterSummary_Success(t *testing.T) {
 
 		body, err := io.ReadAll(r.Body)
 		require.NoError(t, err)
-		var reqBody map[string]interface{}
+		var reqBody map[string]any
 		require.NoError(t, json.Unmarshal(body, &reqBody))
 		assert.Equal(t, "NORMAL", reqBody["runType"])
 
@@ -30,14 +30,14 @@ func TestMeterSummary_Success(t *testing.T) {
 		// requestTime, query:{runType}, output:[…]}} — the old flat
 		// meterId/runType fixture encoded keys the API never returns.
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"data": map[string]interface{}{
+			"data": map[string]any{
 				"requestId":   "req-0042",
 				"requestTime": "2026-07-05T10:00:00Z",
-				"query":       map[string]interface{}{"runType": "NORMAL"},
-				"output": []interface{}{
-					map[string]interface{}{"dimensions": map[string]interface{}{"accountId": "a1"}, "output": 7, "totalErrorCount": 0},
+				"query":       map[string]any{"runType": "NORMAL"},
+				"output": []any{
+					map[string]any{"dimensions": map[string]any{"accountId": "a1"}, "output": 7, "totalErrorCount": 0},
 				},
 			},
 		})
@@ -57,13 +57,13 @@ func TestMeterSummary_WithBody(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)
 		require.NoError(t, err)
-		var reqBody map[string]interface{}
+		var reqBody map[string]any
 		require.NoError(t, json.Unmarshal(body, &reqBody))
 		assert.Equal(t, "FULL", reqBody["runType"])
 		assert.Equal(t, "2026-01-01", reqBody["startDate"])
 
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
 		})
 	})

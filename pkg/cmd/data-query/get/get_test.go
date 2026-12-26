@@ -19,7 +19,7 @@ func TestGet_DescendsIntoData(t *testing.T) {
 		assert.Equal(t, "GET", r.Method)
 		assert.Equal(t, "/query/jobs/job-1", r.URL.Path)
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{"data": map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{
 			"id": "job-1", "queryStatus": "completed", "outputRows": "42", "dataFile": "https://s3/x",
 		}})
 	})

@@ -15,12 +15,12 @@ func newCmd(f *factory.Factory) *cobra.Command { return NewCmdPaymentMethodsCasc
 func TestPaymentMethodsCascading_Detail(t *testing.T) {
 	// Doc-verified shape (#416): {consent, priorities:[{paymentMethodId,
 	// order}], success} — the old six flat keys do not exist in the response.
-	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/payment-methods/cascading", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/accounts/A001/payment-methods/cascading", map[string]any{
 		"success": true,
 		"consent": true,
-		"priorities": []interface{}{
-			map[string]interface{}{"paymentMethodId": "pm-primary-42", "order": 1},
-			map[string]interface{}{"paymentMethodId": "pm-backup-77", "order": 2},
+		"priorities": []any{
+			map[string]any{"paymentMethodId": "pm-primary-42", "order": 1},
+			map[string]any{"paymentMethodId": "pm-backup-77", "order": 2},
 		},
 	})
 

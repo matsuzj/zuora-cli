@@ -48,7 +48,7 @@ func TestToken_CachedExpired_Refresh(t *testing.T) {
 		assert.Equal(t, "test-secret", r.PostForm.Get("client_secret"))
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "new-token",
 			"token_type":   "bearer",
 			"expires_in":   3600,
@@ -506,7 +506,7 @@ func TestTokenSource_LogfObservabilityAndLeakDenial(t *testing.T) {
 	const issuedToken = "ISSUED-TOKEN-VALUE"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": issuedToken,
 			"token_type":   "bearer",
 			"expires_in":   3600,
@@ -565,7 +565,7 @@ func TestTokenSource_LogfObservabilityAndLeakDenial(t *testing.T) {
 func TestTokenSource_EnvVarCredentialSourceLine(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "tok", "token_type": "bearer", "expires_in": 60,
 		})
 	}))
@@ -646,7 +646,7 @@ func TestTokenContext_ConcurrentSingleFlight(t *testing.T) {
 		atomic.AddInt32(&posts, 1)
 		time.Sleep(20 * time.Millisecond) // widen the stampede window
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "single-flight-token",
 			"expires_in":   3600,
 		})
@@ -703,7 +703,7 @@ func TestForceRefreshContext_SerializesConcurrentRefreshes(t *testing.T) {
 		atomic.AddInt32(&posts, 1)
 		atomic.AddInt32(&inFlight, -1)
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"access_token": "forced-token",
 			"expires_in":   3600,
 		})

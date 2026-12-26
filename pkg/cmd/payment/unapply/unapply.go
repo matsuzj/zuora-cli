@@ -49,7 +49,7 @@ func runUnapply(cmd *cobra.Command, opts *unapplyOptions, paymentID string) erro
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/payments/%s/unapply", url.PathEscape(paymentID)),
 		Body:   bodyReader,
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "ID", Value: cmdutil.GetString(raw, "id")},
 				// The Payments response field is "number" (matching payment
@@ -62,7 +62,7 @@ func runUnapply(cmd *cobra.Command, opts *unapplyOptions, paymentID string) erro
 				{Key: "Success", Value: cmdutil.GetBool(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Payment %s unapplied.\n", paymentID)
 		},
 	})

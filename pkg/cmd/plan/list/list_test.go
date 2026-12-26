@@ -31,9 +31,9 @@ func TestPlanList_Success(t *testing.T) {
 		// at 200 — the old {"success","data"} fixture shape does not exist in
 		// the documented schema.
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
-			"values": []interface{}{
-				map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
+			"values": []any{
+				map[string]any{
 					"id":                    "prp-4f7d2a83",
 					"name":                  "Plan List Fixture #483",
 					"productRatePlanNumber": "PRP-00000172",
@@ -58,8 +58,8 @@ func TestPlanList_Success(t *testing.T) {
 // human table prints "No results found." on stderr with stdout empty, and
 // --json still passes the raw envelope through.
 func TestPlanList_EmptyValues(t *testing.T) {
-	handler := cmdtest.OK(t, "POST", "/commerce/plans/list", map[string]interface{}{
-		"values": []interface{}{},
+	handler := cmdtest.OK(t, "POST", "/commerce/plans/list", map[string]any{
+		"values": []any{},
 	})
 
 	stdout, stderr, err := cmdtest.Run(t, "plan", newCmd, handler, "plan", "list", "--body", `{"filters":[]}`)
@@ -70,8 +70,8 @@ func TestPlanList_EmptyValues(t *testing.T) {
 
 // TestPlanList_JSONPassthrough pins that --json emits the raw envelope.
 func TestPlanList_JSONPassthrough(t *testing.T) {
-	handler := cmdtest.OK(t, "POST", "/commerce/plans/list", map[string]interface{}{
-		"values": []interface{}{},
+	handler := cmdtest.OK(t, "POST", "/commerce/plans/list", map[string]any{
+		"values": []any{},
 	})
 
 	stdout, _, err := cmdtest.Run(t, "plan", newCmd, handler, "plan", "list", "--body", `{"filters":[]}`, "--json")

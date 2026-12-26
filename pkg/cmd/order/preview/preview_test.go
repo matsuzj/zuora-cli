@@ -18,14 +18,14 @@ func TestOrderPreview_Success(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "POST", r.Method)
 		assert.Equal(t, "/v1/orders/preview", r.URL.Path)
-		var body map[string]interface{}
+		var body map[string]any
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
 		assert.Equal(t, "2024-01-01", body["orderDate"])
 		w.WriteHeader(200)
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"success": true,
-			"previewResult": map[string]interface{}{
-				"charges": []map[string]interface{}{{"number": "C-001"}},
+			"previewResult": map[string]any{
+				"charges": []map[string]any{{"number": "C-001"}},
 			},
 		})
 	})

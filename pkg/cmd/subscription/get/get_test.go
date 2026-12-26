@@ -13,7 +13,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdGet(f) }
 
 func TestSubscriptionGet_Detail(t *testing.T) {
-	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/subscriptions/A-S001", map[string]any{
 		"id": "sub-1", "subscriptionNumber": "A-S001",
 		"status": "Active", "accountId": "acct-1", "termType": "TERMED",
 		"termStartDate": "2025-01-01", "termEndDate": "2026-01-01",
@@ -53,7 +53,7 @@ func TestSubscriptionGet_SuccessFalse(t *testing.T) {
 }
 
 func TestSubscriptionGet_JSON(t *testing.T) {
-	handler := cmdtest.OK(t, "", "", map[string]interface{}{
+	handler := cmdtest.OK(t, "", "", map[string]any{
 		"id": "sub-1", "subscriptionNumber": "A-S001",
 	})
 

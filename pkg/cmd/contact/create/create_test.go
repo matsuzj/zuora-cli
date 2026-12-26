@@ -19,7 +19,7 @@ func TestContactCreate_Success(t *testing.T) {
 		Method:   "POST",
 		Path:     "/v1/contacts",
 		JSONBody: `{"accountId":"a-1","firstName":"John","lastName":"Doe","country":"US"}`,
-		Respond: map[string]interface{}{
+		Respond: map[string]any{
 			"success": true,
 			"id":      "c-new",
 		},

@@ -15,7 +15,7 @@ import (
 func newCmd(f *factory.Factory) *cobra.Command { return NewCmdPost(f) }
 
 func TestInvoicePost_Success(t *testing.T) {
-	handler := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/post", map[string]interface{}{
+	handler := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/post", map[string]any{
 		"id":            "inv-001",
 		"invoiceNumber": "INV00001",
 		"status":        "Posted",
@@ -59,7 +59,7 @@ func TestInvoicePost_SuccessFalse(t *testing.T) {
 // and rejects requests without a Content-Type, which the client sets only
 // when a body is present — the command must send an explicit "{}".
 func TestInvoicePost_SendsEmptyJSONBody(t *testing.T) {
-	inner := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/post", map[string]interface{}{
+	inner := cmdtest.OK(t, "PUT", "/v1/invoices/inv-001/post", map[string]any{
 		"id": "inv-001", "status": "Posted", "success": true,
 	})
 	handler := func(w http.ResponseWriter, r *http.Request) {

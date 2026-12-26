@@ -40,12 +40,12 @@ func runScrub(cmd *cobra.Command, f *factory.Factory, id string) error {
 	return cmdutil.RunDetail(cmd, f, cmdutil.Action{
 		Method: "PUT",
 		Path:   fmt.Sprintf("/v1/contacts/%s/scrub", url.PathEscape(id)),
-		Fields: func(raw map[string]interface{}) []output.DetailField {
+		Fields: func(raw map[string]any) []output.DetailField {
 			return []output.DetailField{
 				{Key: "Success", Value: cmdutil.GetString(raw, "success")},
 			}
 		},
-		SuccessMsg: func(raw map[string]interface{}) string {
+		SuccessMsg: func(raw map[string]any) string {
 			return fmt.Sprintf("Contact %s scrubbed.\n", id)
 		},
 	})

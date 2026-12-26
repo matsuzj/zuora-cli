@@ -19,7 +19,7 @@ func TestContactTransfer_Success(t *testing.T) {
 		Method:   "PUT",
 		Path:     "/v1/contacts/c-123/transfer",
 		JSONBody: `{"destinationAccountId":"a-2"}`,
-		Respond:  map[string]interface{}{"success": true},
+		Respond:  map[string]any{"success": true},
 	}.Handler(t)
 
 	stdout, stderr, err := cmdtest.Run(t, "contact", newCmd, handler, "contact", "transfer", "c-123", "--body", `{"destinationAccountId":"a-2"}`)

@@ -18,9 +18,9 @@ func TestFulfillmentItemGet_Success(t *testing.T) {
 	// id/fulfillmentId/itemIdentifier/description. The old flat fixture
 	// (top-level id/fulfillmentKey/quantity) masked the bug — every field
 	// rendered empty live, and "fulfillmentKey"/"quantity" are not real fields.
-	handler := cmdtest.OK(t, "GET", "/v1/fulfillment-items/item-001", map[string]interface{}{
+	handler := cmdtest.OK(t, "GET", "/v1/fulfillment-items/item-001", map[string]any{
 		"success": true,
-		"fulfillmentItem": map[string]interface{}{
+		"fulfillmentItem": map[string]any{
 			"id":             "item-001",
 			"fulfillmentId":  "8aca-ful-id",
 			"itemIdentifier": "EXT-12345",

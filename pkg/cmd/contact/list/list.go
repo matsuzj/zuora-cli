@@ -142,7 +142,7 @@ func runList(cmd *cobra.Command, f *factory.Factory, accountID string) error {
 	}
 
 	// Build merged JSON with all paginated records for --json/--jq/--template
-	merged := map[string]interface{}{
+	merged := map[string]any{
 		"records": allRecords,
 		"size":    len(allRecords),
 		"done":    true,

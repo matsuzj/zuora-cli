@@ -11,7 +11,7 @@ import (
 // large values use scientific notation (e.g. 1000000 -> "1e+06"). Use this for
 // string-valued fields (ids, statuses, names). For numeric/monetary fields that
 // must read as plain decimals, use GetDecimal.
-func GetString(m map[string]interface{}, key string) string {
+func GetString(m map[string]any, key string) string {
 	if v, ok := m[key]; ok && v != nil {
 		return fmt.Sprintf("%v", v)
 	}
@@ -22,7 +22,7 @@ func GetString(m map[string]interface{}, key string) string {
 // JSON numbers (float64) as plain decimals rather than scientific notation
 // (e.g. 1000000 -> "1000000", not "1e+06"). Use this for monetary amounts,
 // balances, quantities, and other numeric fields.
-func GetDecimal(m map[string]interface{}, key string) string {
+func GetDecimal(m map[string]any, key string) string {
 	v, ok := m[key]
 	if !ok || v == nil {
 		return ""
@@ -37,7 +37,7 @@ func GetDecimal(m map[string]interface{}, key string) string {
 // display contract for monetary amounts and balances (E2E and user scripts
 // depend on the two-decimal form). GetDecimal strips trailing zeros and is for
 // non-monetary numerics.
-func GetMoney(m map[string]interface{}, key string) string {
+func GetMoney(m map[string]any, key string) string {
 	v, ok := m[key]
 	if !ok || v == nil {
 		return ""
@@ -50,7 +50,7 @@ func GetMoney(m map[string]interface{}, key string) string {
 
 // GetBool returns m[key] as "true"/"false", or "" when absent, nil, or not a
 // bool.
-func GetBool(m map[string]interface{}, key string) string {
+func GetBool(m map[string]any, key string) string {
 	v, ok := m[key]
 	if !ok || v == nil {
 		return ""
@@ -63,7 +63,7 @@ func GetBool(m map[string]interface{}, key string) string {
 
 // GetInt returns m[key] as a decimal integer string (JSON numbers are float64;
 // the value is truncated, not rounded), or "" when absent/nil/non-numeric.
-func GetInt(m map[string]interface{}, key string) string {
+func GetInt(m map[string]any, key string) string {
 	v, ok := m[key]
 	if !ok || v == nil {
 		return ""

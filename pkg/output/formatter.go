@@ -61,9 +61,8 @@ func RenderJSON(ios *iostreams.IOStreams, rawJSON []byte, opts FormatOptions) (b
 
 // ErrCSVUnsupportedJSONOnly rejects --csv on commands whose output is JSON
 // only. Silently ignoring the flag was a bug (the user asked for CSV and got
-// JSON); an explicit error is diagnostic. Mirrors zr api's raw-output
-// message. Decided in docs/refactoring-plan.md P3-3; behavior change to be
-// noted in the next release tag.
+// JSON); an explicit error is diagnostic. Decided in docs/refactoring-plan.md
+// P3-3; behavior change to be noted in the next release tag.
 var ErrCSVUnsupportedJSONOnly = errors.New("--csv is not supported for JSON-only output; use --jq or --template to shape the response")
 
 // RenderJSONOnly renders a JSON-only command's response: --jq/--json/
@@ -98,10 +97,18 @@ func RejectBareCSV(opts FormatOptions) error {
 // usable body (HTTP 204, an empty 200, or a non-JSON 200 — treated as success
 // per the delete-policy decision in docs/refactoring-plan.md). Machine-readable
 // flags receive a synthesized {"success": true}; otherwise humanMsg (a complete
-// sentence with trailing newline) goes to stderr, keeping stdout clean.
+// sentence with trailing newline) goes to stderr, keeping stdout clean. A bare
+// --csv also gets the Field,Value form of RenderDetail on stdout. It is not
+// rejected here because the operation has already completed: an error would
+// invite a retry of a successful write.
 func RenderSuccess(ios *iostreams.IOStreams, opts FormatOptions, humanMsg string) error {
 	if handled, err := RenderJSON(ios, []byte(`{"success": true}`), opts); handled || err != nil {
 		return err
+	}
+	if opts.CSV {
+		if err := RenderDetail(ios, nil, opts, []DetailField{{Key: "Success", Value: "true"}}); err != nil {
+			return err
+		}
 	}
 	fmt.Fprint(ios.ErrOut, humanMsg)
 	return nil

@@ -46,17 +46,14 @@ func TestStartPager_EarlyQuitSwallowsEPIPE(t *testing.T) {
 	require.NoError(t, err, "spawning the pager must succeed")
 
 	chunk := bytes.Repeat([]byte("x"), 64*1024)
-	const chunks = 64 // 4 MiB total — far beyond any OS pipe buffer
-	reported := 0
+	// 4 MiB total, far beyond any OS pipe buffer. Nothing ever reads the pipe,
+	// so finishing this loop at all proves the EPIPE path ran.
+	const chunks = 64
 	for i := 0; i < chunks; i++ {
 		n, werr := w.Write(chunk)
 		require.NoError(t, werr, "EPIPE from a dead pager must be swallowed, not surfaced")
-		reported += n
+		require.Equal(t, len(chunk), n, "io.Writer: a short count requires a non-nil error")
 	}
-	// Non-vacuousness guard: the pipe must actually have died mid-stream —
-	// otherwise the EPIPE swallow in Write was never exercised.
-	assert.Less(t, reported, chunks*len(chunk),
-		"the dead pager's pipe should have rejected most of the data via EPIPE")
 
 	require.NoError(t, w.Close(), "Close must ignore the early-exited pager")
 }

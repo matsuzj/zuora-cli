@@ -57,6 +57,11 @@ func expandAlias(rootCmd *cobra.Command, args []string, store aliasResolver) ([]
 	cmdIdx := -1
 	for i := 1; i < len(args); i++ {
 		arg := args[i]
+		// "--" ends the flags, and cobra never dispatches a command after it,
+		// so there is no alias to expand.
+		if arg == "--" {
+			return args, nil
+		}
 		if !strings.HasPrefix(arg, "-") {
 			cmdIdx = i
 			break

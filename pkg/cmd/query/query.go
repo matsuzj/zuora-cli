@@ -16,6 +16,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// maxQueryPages caps the pages one query fetches, so a server that never
+// reports done cannot keep the command running forever.
+const maxQueryPages = 1000
+
 type queryOptions struct {
 	Factory *factory.Factory
 	Export  string
@@ -54,6 +58,10 @@ large exports or full SQL, use ` + "`zr data-query`" + ` (asynchronous Data Quer
 }
 
 func runQuery(cmd *cobra.Command, opts *queryOptions, zoql string) (retErr error) {
+	if opts.Limit < 0 {
+		return fmt.Errorf("--limit must not be negative (got %d)", opts.Limit)
+	}
+
 	f := opts.Factory
 	client, err := f.HttpClient()
 	if err != nil {
@@ -78,10 +86,19 @@ func runQuery(cmd *cobra.Command, opts *queryOptions, zoql string) (retErr error
 
 	allRecords := result.Records
 
-	// Pagination: queryMore
-	for !result.Done && result.QueryLocator != "" {
+	// Pagination: queryMore. Both guards return an error instead of the rows
+	// fetched so far, so an incomplete result cannot pass for a full one.
+	seenLocators := make(map[string]bool)
+	for pages := 1; !result.Done && result.QueryLocator != ""; pages++ {
 		if opts.Limit > 0 && len(allRecords) >= opts.Limit {
 			break
+		}
+		if seenLocators[result.QueryLocator] {
+			return fmt.Errorf("pagination stopped after %d pages: the server returned a repeated queryLocator", pages)
+		}
+		seenLocators[result.QueryLocator] = true
+		if pages >= maxQueryPages {
+			return fmt.Errorf("pagination limit reached (%d pages); narrow the query, set --limit, or use `zr data-query` for large exports", maxQueryPages)
 		}
 		moreBody, err := json.Marshal(map[string]string{"queryLocator": result.QueryLocator})
 		if err != nil {

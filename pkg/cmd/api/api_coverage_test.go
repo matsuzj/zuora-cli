@@ -11,6 +11,7 @@ import (
 	"github.com/matsuzj/zuora-cli/pkg/cmd/factory"
 	"github.com/matsuzj/zuora-cli/pkg/cmdtest"
 	"github.com/matsuzj/zuora-cli/pkg/iostreams"
+	"github.com/matsuzj/zuora-cli/pkg/output"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -125,6 +126,28 @@ func TestAPI_GET_SuccessFalse_PassesThrough(t *testing.T) {
 // output rather than silently ignored.
 func TestAPI_CSV_Rejected(t *testing.T) {
 	_, _, err := cmdtest.Run(t, "", newAPICmd, nil, "api", "/v1/things", "--csv")
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "--csv is not supported")
+	require.ErrorIs(t, err, output.ErrCSVUnsupportedJSONOnly)
+}
+
+// The JSON-family flags win over --csv (README precedence), so combining them
+// must render the response instead of rejecting the command.
+func TestAPI_JSONFamilyBeatsCSV(t *testing.T) {
+	cases := []struct {
+		name  string
+		flags []string
+		want  string
+	}{
+		{"json", []string{"--json"}, `"id": "T-1"`},
+		{"jq", []string{"--jq", ".id"}, `"T-1"`},
+		{"template", []string{"--template", "id={{.id}}"}, "id=T-1"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			handler := cmdtest.OK(t, "GET", "/v1/things", map[string]interface{}{"id": "T-1"})
+			args := append([]string{"api", "/v1/things", "--csv"}, tc.flags...)
+			stdout, _, err := cmdtest.Run(t, "", newAPICmd, handler, args...)
+			require.NoError(t, err)
+			assert.Contains(t, stdout, tc.want)
+		})
+	}
 }

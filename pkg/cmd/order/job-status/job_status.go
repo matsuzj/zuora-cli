@@ -67,6 +67,9 @@ func runJobStatus(cmd *cobra.Command, f *factory.Factory, opts *jobStatusOptions
 	// the derived context so an in-flight status request observes the
 	// deadline too — not just the sleep between polls.
 	ctx := cmd.Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	if opts.Timeout > 0 {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, opts.Timeout)

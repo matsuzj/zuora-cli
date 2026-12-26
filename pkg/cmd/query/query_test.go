@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/matsuzj/zuora-cli/pkg/cmd/factory"
@@ -83,6 +85,78 @@ func TestQuery_Limit(t *testing.T) {
 	json.Unmarshal([]byte(stdout), &result)
 	assert.Equal(t, 2, result.Size)
 	assert.Len(t, result.Records, 2)
+}
+
+func TestQuery_NegativeLimitRejected(t *testing.T) {
+	_, _, err := cmdtest.Run(t, "", newCmd, nil, "query", "SELECT Id FROM Account", "--limit", "-1")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "--limit must not be negative (got -1)")
+}
+
+// endlessPages serves done:false forever; locator picks the queryLocator for
+// the n-th response (1-based). Requests past stopAt end the pagination, so a
+// missing guard fails the test instead of hanging it.
+func endlessPages(calls *atomic.Int64, stopAt int64, locator func(n int64) string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		n := calls.Add(1)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"records":      []map[string]interface{}{{"Id": "001"}},
+			"size":         1,
+			"done":         n > stopAt,
+			"queryLocator": locator(n),
+		})
+	}
+}
+
+func TestQuery_RepeatedLocatorErrors(t *testing.T) {
+	cases := []struct {
+		name      string
+		period    int64
+		wantCalls int64
+	}{
+		{"same locator returned again", 1, 2},
+		{"two locators alternating", 2, 3},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls atomic.Int64
+			handler := endlessPages(&calls, 10, func(n int64) string {
+				return fmt.Sprintf("loc-%d", n%tc.period)
+			})
+			stdout, _, err := cmdtest.Run(t, "", newCmd, handler, "query", "SELECT Id FROM Account", "--json")
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "repeated queryLocator")
+			assert.Empty(t, stdout, "an incomplete result must not reach stdout")
+			assert.Equal(t, tc.wantCalls, calls.Load())
+		})
+	}
+}
+
+func TestQuery_PageLimitErrors(t *testing.T) {
+	var calls atomic.Int64
+	handler := endlessPages(&calls, maxQueryPages+10, func(n int64) string {
+		return fmt.Sprintf("loc-%d", n)
+	})
+	stdout, _, err := cmdtest.Run(t, "", newCmd, handler, "query", "SELECT Id FROM Account", "--json")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "pagination limit reached")
+	assert.Empty(t, stdout, "an incomplete result must not reach stdout")
+	assert.Equal(t, int64(maxQueryPages), calls.Load())
+}
+
+// A failed pagination must leave an existing --output file untouched.
+func TestQuery_RepeatedLocatorKeepsExistingOutput(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "res.csv")
+	require.NoError(t, os.WriteFile(out, []byte("previous"), 0600))
+
+	var calls atomic.Int64
+	handler := endlessPages(&calls, 10, func(int64) string { return "loc" })
+	_, _, err := cmdtest.Run(t, "", newCmd, handler, "query", "SELECT Id FROM Account", "--csv", "--output", out)
+	require.Error(t, err)
+
+	b, rerr := os.ReadFile(out)
+	require.NoError(t, rerr)
+	assert.Equal(t, "previous", string(b))
 }
 
 func TestQuery_CSV(t *testing.T) {

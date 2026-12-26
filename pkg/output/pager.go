@@ -72,7 +72,9 @@ type pagerWriteCloser struct {
 func (p *pagerWriteCloser) Write(b []byte) (int, error) {
 	n, err := p.pipe.Write(b)
 	if err != nil && isEPIPE(err) {
-		return n, nil
+		// The user quit the pager: discard the rest and report it as written,
+		// because io.Writer forbids a short count with a nil error.
+		return len(b), nil
 	}
 	return n, err
 }

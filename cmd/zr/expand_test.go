@@ -64,6 +64,13 @@ func TestExpandAlias(t *testing.T) {
 		// as single arguments (gh behavior).
 		{"quoted expansion survives intact", []string{"zr", "q1"},
 			[]string{"zr", "query", "SELECT Id FROM Account"}},
+		{"word after -- is not a command", []string{"zr", "--", "ls"}, []string{"zr", "--", "ls"}},
+		{"flag-like words after -- are not skipped as flags", []string{"zr", "--json", "--", "--env", "prod", "ls"},
+			[]string{"zr", "--json", "--", "--env", "prod", "ls"}},
+		{"-- consumed as a flag value is not a terminator", []string{"zr", "--env", "--", "ls"},
+			[]string{"zr", "--env", "--", "account", "list"}},
+		{"-- after the alias is preserved", []string{"zr", "ls", "--", "--json"},
+			[]string{"zr", "account", "list", "--", "--json"}},
 	}
 
 	for _, tc := range cases {
@@ -73,6 +80,16 @@ func TestExpandAlias(t *testing.T) {
 			assert.Equal(t, tc.want, got, "input %v", tc.in)
 		})
 	}
+}
+
+// expandAlias stops at "--" because cobra does: even a real command name after
+// it is not dispatched, so an alias there must not be expanded either.
+func TestCobraDoesNotDispatchAfterTerminator(t *testing.T) {
+	rootCmd := root.NewCmdRoot(factory.New())
+
+	found, _, err := rootCmd.Find([]string{"--", "account", "list"})
+	require.NoError(t, err)
+	assert.Same(t, rootCmd, found)
 }
 
 // A malformed expansion (unbalanced quoting) must not be half-applied: the

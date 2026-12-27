@@ -147,7 +147,7 @@ func TestOrderJobStatus_WatchCtrlCInterruptsSleep(t *testing.T) {
 	root.AddCommand(grp)
 	root.SetArgs([]string{"order", "job-status", "J1", "--watch"})
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	go func() {
 		time.Sleep(50 * time.Millisecond)
 		cancel() // simulates Ctrl-C via signal.NotifyContext
@@ -234,7 +234,7 @@ func TestOrderJobStatus_WatchRejectsNonPositiveInterval(t *testing.T) {
 }
 
 func TestOrderJobStatus_TimeoutAbortsInFlightRequest(t *testing.T) {
-	// Server stalls each request far longer than --timeout; the deadline must
+	// Server stalls each request far longer than --wait-timeout; the deadline must
 	// abort the in-flight GET, not just the sleep between polls.
 	unblock := make(chan struct{})
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

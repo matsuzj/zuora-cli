@@ -21,7 +21,7 @@ func OK(t *testing.T, method, path string, body any) http.HandlerFunc {
 
 // Reasons returns a handler that responds 200 with the canonical Zuora v1
 // logical-failure envelope: {"success":false,"reasons":[{code,message}]}.
-// code is interface{} because Zuora emits both numeric and string codes.
+// code is any because Zuora emits both numeric and string codes.
 func Reasons(t *testing.T, code any, message string) http.HandlerFunc {
 	t.Helper()
 	return OK(t, "", "", map[string]any{

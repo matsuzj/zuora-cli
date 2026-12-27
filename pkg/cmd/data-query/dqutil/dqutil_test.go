@@ -3,7 +3,6 @@ package dqutil
 import (
 	"bytes"
 	"compress/gzip"
-	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -82,7 +81,7 @@ func TestDownloadStream_NoAuth_PreservesBytes(t *testing.T) {
 	defer srv.Close()
 
 	var buf bytes.Buffer
-	err := DownloadStream(context.Background(), srv.URL+"/r", &buf, hardenedClientTrusting(srv))
+	err := DownloadStream(t.Context(), srv.URL+"/r", &buf, hardenedClientTrusting(srv))
 	require.NoError(t, err)
 	assert.Equal(t, "raw-result-bytes", buf.String())
 }
@@ -101,7 +100,7 @@ func TestDownloadStream_PreservesGzipBytes(t *testing.T) {
 	defer srv.Close()
 
 	var buf bytes.Buffer
-	err := DownloadStream(context.Background(), srv.URL, &buf, hardenedClientTrusting(srv))
+	err := DownloadStream(t.Context(), srv.URL, &buf, hardenedClientTrusting(srv))
 	require.NoError(t, err)
 	// DisableCompression means Go must NOT transparently decompress: the raw
 	// gzip bytes are preserved (a --compression GZIP result stays compressed).
@@ -119,14 +118,14 @@ func TestDownloadStream_RefusesRedirect(t *testing.T) {
 	defer srv.Close()
 
 	var buf bytes.Buffer
-	err := DownloadStream(context.Background(), srv.URL, &buf, hardenedClientTrusting(srv))
+	err := DownloadStream(t.Context(), srv.URL, &buf, hardenedClientTrusting(srv))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "redirect")
 }
 
 func TestDownloadStream_RejectsNonHTTPS(t *testing.T) {
 	var buf bytes.Buffer
-	err := DownloadStream(context.Background(), "http://example.com/r", &buf, http.DefaultClient)
+	err := DownloadStream(t.Context(), "http://example.com/r", &buf, http.DefaultClient)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "https")
 }
@@ -137,7 +136,7 @@ func TestDownloadStream_RejectsNon2xx(t *testing.T) {
 	}))
 	defer srv.Close()
 	var buf bytes.Buffer
-	err := DownloadStream(context.Background(), srv.URL, &buf, hardenedClientTrusting(srv))
+	err := DownloadStream(t.Context(), srv.URL, &buf, hardenedClientTrusting(srv))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "403")
 }
@@ -151,7 +150,7 @@ func TestDownloadToFile_LeavesExistingFileOnFailure(t *testing.T) {
 	dst := filepath.Join(t.TempDir(), "out.csv")
 	require.NoError(t, os.WriteFile(dst, []byte("PRE-EXISTING"), 0o600))
 
-	err := DownloadToFile(context.Background(), srv.URL, dst, nil, hardenedClientTrusting(srv))
+	err := DownloadToFile(t.Context(), srv.URL, dst, nil, hardenedClientTrusting(srv))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "downloading dataFile: HTTP 500")
 	b, rerr := os.ReadFile(dst)
@@ -165,7 +164,7 @@ func TestDownloadToFile_Stdout(t *testing.T) {
 	}))
 	defer srv.Close()
 	var out bytes.Buffer
-	err := DownloadToFile(context.Background(), srv.URL, "-", &out, hardenedClientTrusting(srv))
+	err := DownloadToFile(t.Context(), srv.URL, "-", &out, hardenedClientTrusting(srv))
 	require.NoError(t, err)
 	assert.Equal(t, "streamed", out.String())
 }
@@ -176,7 +175,7 @@ func TestDownloadToFile_Success(t *testing.T) {
 	}))
 	defer srv.Close()
 	dst := filepath.Join(t.TempDir(), "out.bin")
-	require.NoError(t, DownloadToFile(context.Background(), srv.URL, dst, nil, hardenedClientTrusting(srv)))
+	require.NoError(t, DownloadToFile(t.Context(), srv.URL, dst, nil, hardenedClientTrusting(srv)))
 	b, err := os.ReadFile(dst)
 	require.NoError(t, err)
 	assert.Equal(t, "DATA", string(b))

@@ -10,12 +10,12 @@ import (
 )
 
 func TestSleepContext_CompletesNormally(t *testing.T) {
-	err := SleepContext(context.Background(), 10*time.Millisecond)
+	err := SleepContext(t.Context(), 10*time.Millisecond)
 	assert.NoError(t, err)
 }
 
 func TestSleepContext_CancelledPromptly(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	go func() {
 		time.Sleep(50 * time.Millisecond)
 		cancel()
@@ -32,9 +32,9 @@ func TestSleepContext_CancelledPromptly(t *testing.T) {
 }
 
 func TestSleepContext_ZeroDuration(t *testing.T) {
-	assert.NoError(t, SleepContext(context.Background(), 0))
+	assert.NoError(t, SleepContext(t.Context(), 0))
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	assert.ErrorIs(t, SleepContext(ctx, 0), context.Canceled)
 }
